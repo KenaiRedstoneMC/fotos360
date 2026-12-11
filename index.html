@@ -891,7 +891,7 @@ function showPhoto(){
  const pageSizeSelect=document.getElementById('photoPageSize');pageSizeSelect?.addEventListener('change',()=>{pageSize=Math.max(1,Number(pageSizeSelect.value)||12);showPhoto();});
  preview.addEventListener('error',()=>{name.textContent='No se pudo cargar esta vista previa';});
    try{
-  const response=await fetch('./fotos/lista.json?v='+Date.now(),{cache:'no-store'});
+  const response=await fetch('./fotos/lista.json');
   if(!response.ok)throw new Error('No se pudo leer fotos/lista.json (HTTP '+response.status+')');
   const data=await response.json();
   if(!Array.isArray(data))throw new Error('El archivo lista.json no contiene una lista válida.');
