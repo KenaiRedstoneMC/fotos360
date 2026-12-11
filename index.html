@@ -377,7 +377,7 @@ function init(){
  camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,1100);
  camera.position.set(0,0,0.01);
  renderer=new THREE.WebGLRenderer({antialias:false,alpha:false,preserveDrawingBuffer:false,powerPreference:'low-power'});
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,matchMedia('(max-width: 700px)').matches?1:1.25));renderer.setSize(innerWidth,innerHeight);
  renderer.outputColorSpace=THREE.SRGBColorSpace;
  renderer.xr.enabled=true;
  renderer.xr.setReferenceSpaceType("local");
@@ -688,21 +688,24 @@ document.addEventListener('pointermove',e=>{
 const releaseLook=()=>{dragPointer=null;};
 document.addEventListener('pointerup',releaseLook);
 document.addEventListener('pointercancel',releaseLook);
+let imageLoadToken=0;
 function loadImage(source,name){
  if(flatCanvas){flatCanvas.remove();flatCanvas=null;}
  flatScale=1;flatRotation=0;
  currentFile=name;
+ const requestToken=++imageLoadToken;
  status.textContent='Cargando '+name+' en la esfera 3D…';
  if(!renderer||!scene||!camera){status.textContent='El visor 3D no se ha iniciado. Recarga la página.';return;}
  const loader=new THREE.TextureLoader();
  loader.load(source,(loadedTexture)=>{
+  if(requestToken!==imageLoadToken){loadedTexture.dispose();return;}
   if(texture)texture.dispose();texture=loadedTexture;
   texture.colorSpace=THREE.SRGBColorSpace;
   texture.mapping=THREE.UVMapping;
-  texture.generateMipmaps=true;
-  texture.minFilter=THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps=false;
+  texture.minFilter=THREE.LinearFilter;
   texture.magFilter=THREE.LinearFilter;
-  texture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+  texture.anisotropy=1;
   if(sphere){scene.remove(sphere);sphere.geometry.dispose();sphere.material.dispose()}
   // Adaptar la esfera al formato real de cada JPG. Un 2:1 cubre 360° x 180°;
   // formatos más anchos (por ejemplo 3:1) cubren menos ángulo vertical.
@@ -809,7 +812,7 @@ document.getElementById('download').addEventListener('click',()=>{
  status.textContent='Descargando la vista actual: '+mode;
 });
 
-window.loadStored360=(file)=>loadImage('./fotos/'+encodeURIComponent(file)+'?v='+Date.now(),file.split('/').pop());
+window.loadStored360=(file)=>loadImage('./fotos/'+encodeURIComponent(file),file.split('/').pop());
 
 init();
 </script>
@@ -828,20 +831,11 @@ init();
  const select=document.getElementById('photoSelect');
  let files=[],filteredFiles=[],index=0,pageSize=12;
  let previewRequest=0,previewObjectUrl=null;
- async function refreshPreview(file){
-  const request=++previewRequest;
-  const url='./fotos/'+encodeURIComponent(file)+'?refresh='+Date.now();
-  try{
-   const response=await fetch(url,{cache:'no-store'});
-   if(!response.ok)throw new Error('HTTP '+response.status);
-   const blob=await response.blob();
-   if(request!==previewRequest)return;
-   const objectUrl=URL.createObjectURL(blob);
-   const oldUrl=previewObjectUrl;
-   previewObjectUrl=objectUrl;
-   preview.onload=()=>{if(oldUrl)URL.revokeObjectURL(oldUrl);};
-   preview.src=objectUrl;
-  }catch(error){if(request===previewRequest)preview.src=url;}
+ function refreshPreview(file){
+  const url='./fotos/'+encodeURIComponent(file);
+  preview.loading='eager';
+  preview.decoding='async';
+  preview.src=url;
  }
  document.getElementById('toggleGallery').addEventListener('click',()=>{
   if(panel.classList.contains('visible'))panel.classList.remove('visible');
@@ -866,19 +860,10 @@ init();
   const next=document.createElement('button');next.type='button';next.className='photoGalleryArrow';next.textContent='→';next.disabled=page>=pages-1;
   next.setAttribute('aria-label','Página siguiente');next.addEventListener('click',()=>renderPhotoThumbnails(list,Math.min(list.length-1,(page+1)*pageSize),onPick));
   const info=document.createElement('span');info.className='photoGalleryPage';info.textContent=(page+1)+' / '+pages;grid.append(previous,items,next,info);
-  const loadThumb=async img=>{
-   if(img.dataset.loaded||img.dataset.loading)return;img.dataset.loading='1';
-   try{
-    const response=await fetch('./fotos/'+encodeURIComponent(img.dataset.file),{cache:'force-cache'});if(!response.ok)throw Error('HTTP '+response.status);
-    const bitmap=await createImageBitmap(await response.blob()),w=320,h=Math.max(1,Math.round(bitmap.height*320/bitmap.width));
-    const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;canvas.getContext('2d').drawImage(bitmap,0,0,w,h);bitmap.close?.();
-    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.38));if(!blob)throw Error('Miniatura no disponible');
-    img.src=URL.createObjectURL(blob);img.dataset.loaded='1';
-   }catch(error){img.src='./fotos/'+encodeURIComponent(img.dataset.file);img.dataset.loaded='1';}
-   finally{delete img.dataset.loading;}
-  };
-  if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){observer.unobserve(entry.target);loadThumb(entry.target);}}),{root:null,rootMargin:'100px'});items.querySelectorAll('img[data-file]').forEach(img=>observer.observe(img));}
-  else items.querySelectorAll('img[data-file]').forEach(loadThumb);
+  items.querySelectorAll('img[data-file]').forEach(img=>{
+   img.loading='lazy';img.decoding='async';
+   img.src='./fotos/'+encodeURIComponent(img.dataset.file);
+  });
  }
 function showPhoto(){
   if(!filteredFiles.length){preview.removeAttribute('src');name.textContent='No se encontraron fotografías.';position.textContent='0 resultados';prev.disabled=next.disabled=true;return;}
@@ -905,63 +890,13 @@ function showPhoto(){
  clearSearch.addEventListener('click',()=>{search.value='';filterPhotos();search.focus();});
  const pageSizeSelect=document.getElementById('photoPageSize');pageSizeSelect?.addEventListener('change',()=>{pageSize=Math.max(1,Number(pageSizeSelect.value)||12);showPhoto();});
  preview.addEventListener('error',()=>{name.textContent='No se pudo cargar esta vista previa';});
-   async function readCaptureDate(file){
    try{
-    const response=await fetch('./fotos/'+encodeURIComponent(file),{cache:'force-cache',headers:{Range:'bytes=0-65535'}});
-    if(!response.ok)return null;
-    const buffer=await response.arrayBuffer(),view=new DataView(buffer);
-    if(view.getUint16(0)!==0xFFD8)return null;
-    let offset=2;
-    while(offset+4<view.byteLength){
-     if(view.getUint8(offset)!==0xFF)break;
-     const marker=view.getUint8(offset+1),length=view.getUint16(offset+2);
-     if(marker===0xE1&&length>=10&&String.fromCharCode(...new Uint8Array(buffer,offset+4,6))==='Exif\0\0'){
-      const tiff=offset+10,little=view.getUint16(tiff)===0x4949;
-      const u16=p=>view.getUint16(p,little),u32=p=>view.getUint32(p,little);
-      const readIFD=p=>{
-       const tags={},n=u16(p);
-       for(let i=0;i<n;i++){
-        const e=p+2+i*12,tag=u16(e),type=u16(e+2),count=u32(e+4);
-        if(type===2&&count>0&&count<80){
-         const q=count<=4?e+8:tiff+u32(e+8);
-         tags[tag]=new TextDecoder().decode(new Uint8Array(buffer,q,count)).replace(/\0.*$/,'').trim();
-        }else if(type===4&&count===1)tags[tag]=u32(e+8);
-       }
-       return tags;
-      };
-      const ifd0=readIFD(tiff+u32(tiff+4)),exifPointer=ifd0[0x8769];
-      const exif=exifPointer?readIFD(tiff+exifPointer):{};
-      const date=exif[0x9003]||exif[0x9004]||ifd0[0x0132];
-      if(date){
-       const m=date.match(/^(\d{4}):(\d{2}):(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/);
-       if(m){const d=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+m[6]);if(!Number.isNaN(d.getTime()))return d.getTime();}
-      }
-      return null;
-     }
-     if(marker===0xDA||marker===0xD9)break;
-     offset+=2+length;
-    }
-   }catch(error){console.warn('No se pudo leer la fecha EXIF de '+file,error);}
-   return null;
-  }
-try{
-  const response=await fetch('./fotos/lista.json?v='+Date.now(),{cache:'no-store'});
+  const response=await fetch('./fotos/lista.json');
   if(!response.ok)throw new Error('No se pudo leer fotos/lista.json (HTTP '+response.status+')');
   const data=await response.json();
   if(!Array.isArray(data))throw new Error('El archivo lista.json no contiene una lista válida.');
   files=[...new Set(data.filter(file=>typeof file==='string'&&file.trim()).map(file=>file.trim()))];
-   const dated=[];
-   for(let start=0;start<files.length;start+=5){
-    const batch=await Promise.all(files.slice(start,start+5).map(async file=>({file,date:await readCaptureDate(file)})));
-    dated.push(...batch);
-   }
-   dated.sort((a,b)=>{
-    if(a.date!==null&&b.date!==null)return a.date-b.date;
-    if(a.date!==null)return -1;
-    if(b.date!==null)return 1;
-    return a.file.localeCompare(b.file,undefined,{numeric:true,sensitivity:'base'});
-   });
-   files=dated.map(item=>item.file);
+   files.sort((a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'}));
   if(!files.length){name.textContent='Todavía no hay fotografías.';position.textContent='';prev.disabled=next.disabled=true;return;}
   filteredFiles=files.slice();
   showPhoto();
