@@ -196,52 +196,48 @@ body.vr-mode #stage::after{content:none}
  }
 }
 body.vr-mode #stage::before{content:none!important}
-body.vr-mode #stage canvas{width:100vw;height:100dvh}
-
-
-/* Línea RGB animada y visible en el contorno de TODOS los botones */
-button{
-  position:relative!important;
-  isolation:isolate!important;
-  border:2px solid transparent!important;
-  overflow:visible!important;
-}
-button::after{
-  content:"";
-  position:absolute;
-  inset:-2px;
-  z-index:5;
-  padding:3px;
-  border-radius:inherit;
-  pointer-events:none;
-  background:linear-gradient(90deg,#ff1744,#ff9100,#ffee00,#00e676,#00e5ff,#2979ff,#d500f9,#ff1744);
-  background-size:300% 300%;
-  animation:kenaiRgbLine 12s linear infinite;
-  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
-  -webkit-mask-composite:xor;
-  mask-composite:exclude;
-}
-@keyframes kenaiRgbLine{
-  0%{background-position:0% 50%}
-  100%{background-position:300% 50%}
-}
-button:disabled::after{animation-play-state:paused;opacity:.45}
-@media(prefers-reduced-motion:reduce){button::after{animation:none;background:linear-gradient(90deg,#00e5ff,#d500f9,#00e5ff)}}
-
-
-/* WebXR real: Quest 3 con seguimiento de cabeza y renderizado estereoscópico */
+body.vr-mode #stage canvas{width:100vw;height:100dvh}/* WebXR real: Quest 3 con seguimiento de cabeza y renderizado estereoscópico */
 body.vr-mode .actions,body.xr-mode .top,body.xr-mode .actions,body.xr-mode #status,body.xr-mode #galleryPanel,body.xr-mode #welcome{display:none!important}
 body.xr-mode #vrExit{display:block!important;z-index:99999;pointer-events:auto}
 body.xr-mode,body.xr-mode #stage,body.xr-mode canvas{width:100%;height:100%;overflow:hidden}
 #questVR{border-color:#8e9aff;background:linear-gradient(145deg,#454b7d,#242944);color:#fff}
 #questVR:disabled{opacity:.35}
 </style>
+
+<style id="performance-no-neon">
+/* Rendimiento: desactivar efectos neon/LED y filtros costosos */
+*,*::before,*::after{
+  text-shadow:none!important;
+  box-shadow:none!important;
+  filter:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  animation:none!important;
+  transition:none!important;
+}
+.photoCard:hover,.photoCard:focus-visible,
+button:hover,select:hover,.videoLink:hover{
+  transform:none!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+}
+.photoCard img{filter:none!important;}
+</style>
+<style>
+#photoThumbnails{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:10px;margin:18px 0 8px}
+.photoThumb{min-width:0;padding:6px;border:1px solid #ffffff24;border-radius:10px;background:#071522;color:#eafaff;cursor:pointer;text-align:left}
+.photoThumb img{display:block;width:100%;height:88px;object-fit:cover;border-radius:6px;background:#030711}
+.photoThumb span{display:block;padding:6px 2px 2px;font-size:.72rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.photoThumb.active{border:2px solid #00e5ff; background:#103044}
+.photoThumb:focus-visible{outline:2px solid #00e5ff;outline-offset:2px}
+@media(max-width:600px){#photoThumbnails{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.photoThumb img{height:76px}.photoThumb span{font-size:.65rem}}
+</style>
 </head>
 <body>
 <div id="stage"></div>
 <div id="welcome"><div class="content"><div class="logo">KENAI<span>360</span></div><p>Explora tus fotografías 360° de GoPro MAX en una esfera 3D interactiva.</p><button id="choose">Ver fotografías</button><br><a class="videoLink" href="../../../carpetas/">📁 Carpetas</a><br><a class="videoLink" href="https://www.youtube.com/playlist?list=PLSdpbsob1cec" target="_blank" rel="noopener noreferrer">▶ Ver vídeos 360° en YouTube</a></div></div>
 <div class="top"><div class="brand">KENAI_<span>360 PLAYER</span></div></div><div class="actions"><button id="home" title="Volver al inicio">⌂ Inicio</button><button id="toggleGallery">Fotos</button><button id="videos" title="Abrir la lista de vídeos 360°">▶ Vídeos 360°</button><button id="reset" disabled>Recentrar</button><button id="flatMode" disabled title="Ver la foto plana y poder girarla">▭ Plano</button><button id="rotateLeft" disabled title="Girar la panorámica a la izquierda">↶ Girar</button><button id="rotateRight" disabled title="Girar la panorámica a la derecha">Girar ↷</button><select id="effects" aria-label="Efectos" disabled><option value="normal">Normal 360°</option><option value="tiny">Tiny Planet</option><option value="little">Little Planet invertido</option><option value="fisheye">Ojo de pez</option><option value="cinema">Cinemático</option><option value="bw">Blanco y negro</option><option value="warm">Cálido</option><option value="cool">Frío</option></select><button id="download" disabled>↓ Descargar</button><button id="full" disabled>⛶</button><button id="motion" disabled title="Mover la vista inclinando el móvil">🧭 Móvil</button><button id="vr" disabled title="Modo Cardboard para móviles">📱 Cardboard</button><button id="questVR" disabled title="Realidad virtual estereoscópica para Meta Quest 3">🥽 Quest 3 VR</button></div>
-<section id="galleryPanel" aria-label="Galería de fotografías"><div class="galleryHeading"><div><h2>Mis fotografías 360°</h2><small>Orden de subida · de la más antigua a la más reciente</small></div><small id="photoCount"></small></div><div id="photoChooser" class="photoChooser"><button id="photoPrev" type="button" aria-label="Fotografía anterior">←</button><button id="photoSelect" class="photoSelect" type="button"><img id="photoPreview" alt="Vista previa"><span id="photoName">Cargando fotografías…</span></button><button id="photoNext" type="button" aria-label="Fotografía siguiente">→</button></div><div class="photoSearch"><input id="photoSearchInput" type="search" placeholder="Buscar fotografía por nombre…" aria-label="Buscar fotografías por texto" autocomplete="off"><button id="photoSearchClear" type="button">Limpiar</button></div><div id="photoPosition" class="photoPosition"></div></section><div id="status">Arrastra para girar la vista · Pellizca o usa la rueda para zoom · Usa ↶ ↷ para girar la foto</div><button id="vrExit" type="button">✕ Salir de VR</button>
+<section id="galleryPanel" aria-label="Galería de fotografías"><div class="galleryHeading"><div><h2>Mis fotografías 360°</h2><small>Fecha de captura · antiguas a nuevas</small></div><small id="photoCount"></small></div><div id="photoChooser" class="photoChooser"><button id="photoPrev" type="button" aria-label="Fotografía anterior">←</button><button id="photoSelect" class="photoSelect" type="button"><img id="photoPreview" alt="Vista previa"><span id="photoName">Cargando fotografías…</span></button><button id="photoNext" type="button" aria-label="Fotografía siguiente">→</button></div><div id="photoThumbnails" aria-label="Seleccionar fotografía"></div><div class="photoSearch"><input id="photoSearchInput" type="search" placeholder="Buscar fotografía por nombre…" aria-label="Buscar fotografías por texto" autocomplete="off"><button id="photoSearchClear" type="button">Limpiar</button></div><div id="photoPosition" class="photoPosition"></div></section><div id="status">Arrastra para girar la vista · Pellizca o usa la rueda para zoom · Usa ↶ ↷ para girar la foto</div><button id="vrExit" type="button">✕ Salir de VR</button>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
 </script>
@@ -736,7 +732,22 @@ init();
   if(panel.classList.contains('visible'))panel.classList.remove('visible');
   else{document.getElementById('welcome')?.classList.add('hidden');panel.classList.add('visible');}
  });
- function showPhoto(){
+  function renderPhotoThumbnails(list,selected,onPick){
+  const grid=document.getElementById('photoThumbnails');if(!grid)return;
+  const same=grid.children.length===list.length&&list.every((file,i)=>grid.children[i]?.dataset.file===file);
+  if(!same){
+   grid.replaceChildren();const fragment=document.createDocumentFragment();
+   list.forEach((file,i)=>{
+    const card=document.createElement('button');card.type='button';card.dataset.file=file;card.className='photoThumb';
+    card.setAttribute('aria-label','Seleccionar '+file);
+    const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.src='./fotos/'+encodeURIComponent(file);img.alt='';
+    const label=document.createElement('span');label.textContent=file;card.append(img,label);
+    card.addEventListener('click',()=>onPick(i));fragment.appendChild(card);
+   });grid.appendChild(fragment);
+  }
+  Array.from(grid.children).forEach((card,i)=>{const active=i===selected;card.classList.toggle('active',active);if(active)card.setAttribute('aria-current','true');else card.removeAttribute('aria-current');});
+ }
+function showPhoto(){
   if(!filteredFiles.length){preview.removeAttribute('src');name.textContent='No se encontraron fotografías.';position.textContent='0 resultados';prev.disabled=next.disabled=true;return;}
   const file=filteredFiles[index];
   refreshPreview(file);
@@ -746,6 +757,7 @@ init();
   count.textContent=files.length+' fotos';
   prev.disabled=index===0;
   next.disabled=index===filteredFiles.length-1;
+  renderPhotoThumbnails(filteredFiles,index,(i)=>{index=i;showPhoto();});
  }
  prev.addEventListener('click',()=>{if(index>0){index--;showPhoto();}});
  next.addEventListener('click',()=>{if(index<filteredFiles.length-1){index++;showPhoto();}});
@@ -759,12 +771,63 @@ init();
  search.addEventListener('input',filterPhotos);
  clearSearch.addEventListener('click',()=>{search.value='';filterPhotos();search.focus();});
  preview.addEventListener('error',()=>{name.textContent='No se pudo cargar esta vista previa';});
- try{
+   async function readCaptureDate(file){
+   try{
+    const response=await fetch('./fotos/'+encodeURIComponent(file),{cache:'force-cache',headers:{Range:'bytes=0-65535'}});
+    if(!response.ok)return null;
+    const buffer=await response.arrayBuffer(),view=new DataView(buffer);
+    if(view.getUint16(0)!==0xFFD8)return null;
+    let offset=2;
+    while(offset+4<view.byteLength){
+     if(view.getUint8(offset)!==0xFF)break;
+     const marker=view.getUint8(offset+1),length=view.getUint16(offset+2);
+     if(marker===0xE1&&length>=10&&String.fromCharCode(...new Uint8Array(buffer,offset+4,6))==='Exif\0\0'){
+      const tiff=offset+10,little=view.getUint16(tiff)===0x4949;
+      const u16=p=>view.getUint16(p,little),u32=p=>view.getUint32(p,little);
+      const readIFD=p=>{
+       const tags={},n=u16(p);
+       for(let i=0;i<n;i++){
+        const e=p+2+i*12,tag=u16(e),type=u16(e+2),count=u32(e+4);
+        if(type===2&&count>0&&count<80){
+         const q=count<=4?e+8:tiff+u32(e+8);
+         tags[tag]=new TextDecoder().decode(new Uint8Array(buffer,q,count)).replace(/\0.*$/,'').trim();
+        }else if(type===4&&count===1)tags[tag]=u32(e+8);
+       }
+       return tags;
+      };
+      const ifd0=readIFD(tiff+u32(tiff+4)),exifPointer=ifd0[0x8769];
+      const exif=exifPointer?readIFD(tiff+exifPointer):{};
+      const date=exif[0x9003]||exif[0x9004]||ifd0[0x0132];
+      if(date){
+       const m=date.match(/^(\d{4}):(\d{2}):(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/);
+       if(m){const d=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+m[6]);if(!Number.isNaN(d.getTime()))return d.getTime();}
+      }
+      return null;
+     }
+     if(marker===0xDA||marker===0xD9)break;
+     offset+=2+length;
+    }
+   }catch(error){console.warn('No se pudo leer la fecha EXIF de '+file,error);}
+   return null;
+  }
+try{
   const response=await fetch('./fotos/lista.json?v='+Date.now(),{cache:'no-store'});
   if(!response.ok)throw new Error('No se pudo leer fotos/lista.json (HTTP '+response.status+')');
   const data=await response.json();
   if(!Array.isArray(data))throw new Error('El archivo lista.json no contiene una lista válida.');
   files=[...new Set(data.filter(file=>typeof file==='string'&&file.trim()).map(file=>file.trim()))];
+   const dated=[];
+   for(let start=0;start<files.length;start+=5){
+    const batch=await Promise.all(files.slice(start,start+5).map(async file=>({file,date:await readCaptureDate(file)})));
+    dated.push(...batch);
+   }
+   dated.sort((a,b)=>{
+    if(a.date!==null&&b.date!==null)return a.date-b.date;
+    if(a.date!==null)return -1;
+    if(b.date!==null)return 1;
+    return a.file.localeCompare(b.file,undefined,{numeric:true,sensitivity:'base'});
+   });
+   files=dated.map(item=>item.file);
   if(!files.length){name.textContent='Todavía no hay fotografías.';position.textContent='';prev.disabled=next.disabled=true;return;}
   filteredFiles=files.slice();
   showPhoto();
