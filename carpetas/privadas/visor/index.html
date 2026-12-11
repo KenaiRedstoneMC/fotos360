@@ -224,6 +224,12 @@ button:hover,select:hover,.videoLink:hover{
 .photoCard img{filter:none!important;}
 </style>
 <style>
+#photoThumbnails.photoGalleryPaged{grid-template-columns:38px minmax(0,1fr) 38px auto;align-items:center;gap:8px}
+.photoGalleryItems{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;min-width:0}
+.photoGalleryArrow{height:42px;padding:4px;border:1px solid #ffffff30;border-radius:9px;background:#102638;color:#eafaff;font-size:1.35rem;cursor:pointer}
+.photoGalleryArrow:disabled{opacity:.3;cursor:default}
+.photoGalleryPage{font-size:.75rem;color:#b8cbd8;white-space:nowrap}
+@media(max-width:600px){#photoThumbnails.photoGalleryPaged{grid-template-columns:30px minmax(0,1fr) 30px auto;gap:5px}.photoGalleryItems{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.photoGalleryArrow{height:38px;padding:2px}.photoGalleryPage{font-size:.68rem}}
 #photoThumbnails{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:10px;margin:18px 0 8px}
 .photoThumb{min-width:0;padding:6px;border:1px solid #ffffff24;border-radius:10px;background:#071522;color:#eafaff;cursor:pointer;text-align:left}
 .photoThumb img{display:block;width:100%;height:88px;object-fit:cover;border-radius:6px;background:#030711}
