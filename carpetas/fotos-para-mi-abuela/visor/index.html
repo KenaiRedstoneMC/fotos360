@@ -869,7 +869,7 @@ init();
  },{passive:true});
  image.addEventListener('error',()=>{image.alt='No se pudo cargar '+(visible[index]||'la fotografía');});
    try{
-  const response=await fetch('./fotos/lista.json?v='+Date.now(),{cache:'no-store'});
+  const response=await fetch('./fotos/lista.json');
   if(!response.ok)throw new Error('No se pudo leer fotos/lista.json (HTTP '+response.status+')');
   const data=await response.json();
   if(!Array.isArray(data))throw new Error('El archivo lista.json no contiene una lista válida.');
