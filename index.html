@@ -291,6 +291,12 @@ body.xr-mode,body.xr-mode #stage,body.xr-mode canvas{width:100%;height:100%;over
 /* En Cardboard se conserva el botón plegado; la salida VR sigue disponible */
 body.vr-mode .actions.mobile-collapsed{display:flex!important}
 body.vr-mode .actions.mobile-collapsed #controlsToggle{display:inline-flex!important}
+
+.photoGalleryControls{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px auto 4px;color:#c9d8e8;font-size:.82rem}
+.photoGalleryControls select{min-width:76px;padding:8px 12px;border:1px solid #ffffff35;border-radius:10px;background:#102638;color:#fff}
+.photoGalleryItems .photoThumb img{image-rendering:auto;filter:saturate(.9)}
+.photoGalleryItems .photoThumb{overflow:hidden}
+@media(max-width:600px){.photoGalleryControls{font-size:.75rem}.photoGalleryControls select{padding:7px 9px}}
 </style>
 
 <style id="performance-no-neon">
@@ -313,6 +319,12 @@ button:hover,select:hover,.videoLink:hover{
 .photoCard img{filter:none!important;}
 </style>
 <style>
+#photoThumbnails.photoGalleryPaged{grid-template-columns:38px minmax(0,1fr) 38px auto;align-items:center;gap:8px}
+.photoGalleryItems{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;min-width:0}
+.photoGalleryArrow{height:42px;padding:4px;border:1px solid #ffffff30;border-radius:9px;background:#102638;color:#eafaff;font-size:1.35rem;cursor:pointer}
+.photoGalleryArrow:disabled{opacity:.3;cursor:default}
+.photoGalleryPage{font-size:.75rem;color:#b8cbd8;white-space:nowrap}
+@media(max-width:600px){#photoThumbnails.photoGalleryPaged{grid-template-columns:30px minmax(0,1fr) 30px auto;gap:5px}.photoGalleryItems{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.photoGalleryArrow{height:38px;padding:2px}.photoGalleryPage{font-size:.68rem}}
 #photoThumbnails{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:10px;margin:18px 0 8px}
 .photoThumb{min-width:0;padding:6px;border:1px solid #ffffff24;border-radius:10px;background:#071522;color:#eafaff;cursor:pointer;text-align:left}
 .photoThumb img{display:block;width:100%;height:88px;object-fit:cover;border-radius:6px;background:#030711}
@@ -326,7 +338,7 @@ button:hover,select:hover,.videoLink:hover{
 <div id="stage"></div>
 <div id="welcome"><div class="content"><div class="logo">KENAI<span>360</span></div><p>Explora tus fotografías 360° de GoPro MAX en una esfera 3D interactiva.</p><button id="choose">Ver fotografías</button><br><a class="videoLink" href="./carpetas/">📁 Carpetas</a><br><a class="videoLink" href="https://www.youtube.com/playlist?list=PLSdpbsob1cec" target="_blank" rel="noopener noreferrer">▶ Ver vídeos 360° en YouTube</a></div></div>
 <div class="top"><div class="brand">KENAI_<span>360 PLAYER</span></div></div><div class="actions"><button id="controlsToggle" type="button" aria-label="Mostrar u ocultar botones" aria-expanded="false" title="Mostrar u ocultar botones">☰</button><button id="home" title="Volver al inicio">⌂ Inicio</button><button id="toggleGallery">Fotos</button><button id="videos" title="Abrir la lista de vídeos 360°">▶ Vídeos 360°</button><button id="reset" disabled>Recentrar</button><button id="flatMode" disabled title="Ver la foto plana y poder girarla">▭ Plano</button><button id="rotateLeft" disabled title="Girar la panorámica a la izquierda">↶ Girar</button><button id="rotateRight" disabled title="Girar la panorámica a la derecha">Girar ↷</button><select id="effects" aria-label="Efectos" disabled><option value="normal">Normal 360°</option><option value="tiny">Tiny Planet</option><option value="little">Little Planet invertido</option><option value="fisheye">Ojo de pez</option><option value="cinema">Cinemático</option><option value="bw">Blanco y negro</option><option value="warm">Cálido</option><option value="cool">Frío</option></select><button id="download" disabled>↓ Descargar</button><button id="full" disabled>⛶</button><button id="motion" disabled title="Mover la vista inclinando el móvil">🧭 Móvil</button><button id="vr" disabled title="Modo Cardboard para móviles">📱 Cardboard</button><button id="questVR" disabled title="Realidad virtual estereoscópica para Meta Quest 3">🥽 Quest 3 VR</button></div>
-<section id="galleryPanel" aria-label="Galería de fotografías"><div class="galleryHeading"><div><h2>Mis fotografías 360°</h2><small>Fecha de captura · antiguas a nuevas</small></div><small id="photoCount"></small></div><div id="photoChooser" class="photoChooser"><button id="photoPrev" type="button" aria-label="Fotografía anterior">←</button><button id="photoSelect" class="photoSelect" type="button"><img id="photoPreview" alt="Vista previa"><span id="photoName">Cargando fotografías…</span></button><button id="photoNext" type="button" aria-label="Fotografía siguiente">→</button></div><div id="photoThumbnails" aria-label="Seleccionar fotografía"></div><div class="photoSearch"><input id="photoSearchInput" type="search" placeholder="Buscar fotografía por nombre…" aria-label="Buscar fotografías por texto" autocomplete="off"><button id="photoSearchClear" type="button">Limpiar</button></div><div id="photoPosition" class="photoPosition"></div></section><div id="status">Arrastra para girar la vista · Pellizca o usa la rueda para zoom · Usa ↶ ↷ para girar la foto</div><button id="vrExit" type="button">✕ Salir de VR</button>
+<section id="galleryPanel" aria-label="Galería de fotografías"><div class="galleryHeading"><div><h2>Mis fotografías 360°</h2><small>Fecha de captura · antiguas a nuevas</small></div><small id="photoCount"></small></div><div id="photoChooser" class="photoChooser"><button id="photoPrev" type="button" aria-label="Fotografía anterior">←</button><button id="photoSelect" class="photoSelect" type="button"><img id="photoPreview" alt="Vista previa"><span id="photoName">Cargando fotografías…</span></button><button id="photoNext" type="button" aria-label="Fotografía siguiente">→</button></div><div id="photoThumbnails" aria-label="Seleccionar fotografía"></div><div class="photoSearch"><input id="photoSearchInput" type="search" placeholder="Buscar fotografía por nombre…" aria-label="Buscar fotografías por texto" autocomplete="off"><button id="photoSearchClear" type="button">Limpiar</button></div><div class="photoGalleryControls"><label for="photoPageSize">Fotos por página</label><select id="photoPageSize" aria-label="Cantidad de miniaturas por página"><option value="8">8</option><option value="12" selected>12</option><option value="20">20</option><option value="32">32</option></select></div><div id="photoPosition" class="photoPosition"></div></section><div id="status">Arrastra para girar la vista · Pellizca o usa la rueda para zoom · Usa ↶ ↷ para girar la foto</div><button id="vrExit" type="button">✕ Salir de VR</button>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
 </script>
@@ -814,7 +826,7 @@ init();
  const prev=document.getElementById('photoPrev');
  const next=document.getElementById('photoNext');
  const select=document.getElementById('photoSelect');
- let files=[],filteredFiles=[],index=0;
+ let files=[],filteredFiles=[],index=0,pageSize=12;
  let previewRequest=0,previewObjectUrl=null;
  async function refreshPreview(file){
   const request=++previewRequest;
@@ -837,18 +849,36 @@ init();
  });
   function renderPhotoThumbnails(list,selected,onPick){
   const grid=document.getElementById('photoThumbnails');if(!grid)return;
-  const same=grid.children.length===list.length&&list.every((file,i)=>grid.children[i]?.dataset.file===file);
-  if(!same){
-   grid.replaceChildren();const fragment=document.createDocumentFragment();
-   list.forEach((file,i)=>{
-    const card=document.createElement('button');card.type='button';card.dataset.file=file;card.className='photoThumb';
-    card.setAttribute('aria-label','Seleccionar '+file);
-    const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.src='./fotos/'+encodeURIComponent(file);img.alt='';
-    const label=document.createElement('span');label.textContent=file;card.append(img,label);
-    card.addEventListener('click',()=>onPick(i));fragment.appendChild(card);
-   });grid.appendChild(fragment);
-  }
-  Array.from(grid.children).forEach((card,i)=>{const active=i===selected;card.classList.toggle('active',active);if(active)card.setAttribute('aria-current','true');else card.removeAttribute('aria-current');});
+  const pages=Math.max(1,Math.ceil(list.length/pageSize));
+  const page=Math.max(0,Math.min(pages-1,Math.floor(selected/pageSize)));
+  grid.replaceChildren();grid.classList.add('photoGalleryPaged');
+  const previous=document.createElement('button');previous.type='button';previous.className='photoGalleryArrow';previous.textContent='←';previous.disabled=page===0;
+  previous.setAttribute('aria-label','Página anterior');previous.addEventListener('click',()=>renderPhotoThumbnails(list,Math.max(0,(page-1)*pageSize),onPick));
+  const items=document.createElement('div');items.className='photoGalleryItems';const start=page*pageSize;
+  list.slice(start,start+pageSize).forEach((file,offset)=>{
+   const i=start+offset,card=document.createElement('button');card.type='button';card.className='photoThumb'+(i===selected?' active':'');
+   card.setAttribute('aria-label','Abrir '+file+' en 360 grados');
+   const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.alt='';img.dataset.file=file;
+   img.src='data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
+   const label=document.createElement('span');label.textContent=file;card.append(img,label);
+   card.addEventListener('click',()=>onPick(i));items.append(card);
+  });
+  const next=document.createElement('button');next.type='button';next.className='photoGalleryArrow';next.textContent='→';next.disabled=page>=pages-1;
+  next.setAttribute('aria-label','Página siguiente');next.addEventListener('click',()=>renderPhotoThumbnails(list,Math.min(list.length-1,(page+1)*pageSize),onPick));
+  const info=document.createElement('span');info.className='photoGalleryPage';info.textContent=(page+1)+' / '+pages;grid.append(previous,items,next,info);
+  const loadThumb=async img=>{
+   if(img.dataset.loaded||img.dataset.loading)return;img.dataset.loading='1';
+   try{
+    const response=await fetch('./fotos/'+encodeURIComponent(img.dataset.file),{cache:'force-cache'});if(!response.ok)throw Error('HTTP '+response.status);
+    const bitmap=await createImageBitmap(await response.blob()),w=320,h=Math.max(1,Math.round(bitmap.height*320/bitmap.width));
+    const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;canvas.getContext('2d').drawImage(bitmap,0,0,w,h);bitmap.close?.();
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.38));if(!blob)throw Error('Miniatura no disponible');
+    img.src=URL.createObjectURL(blob);img.dataset.loaded='1';
+   }catch(error){img.src='./fotos/'+encodeURIComponent(img.dataset.file);img.dataset.loaded='1';}
+   finally{delete img.dataset.loading;}
+  };
+  if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){observer.unobserve(entry.target);loadThumb(entry.target);}}),{root:null,rootMargin:'100px'});items.querySelectorAll('img[data-file]').forEach(img=>observer.observe(img));}
+  else items.querySelectorAll('img[data-file]').forEach(loadThumb);
  }
 function showPhoto(){
   if(!filteredFiles.length){preview.removeAttribute('src');name.textContent='No se encontraron fotografías.';position.textContent='0 resultados';prev.disabled=next.disabled=true;return;}
@@ -860,7 +890,7 @@ function showPhoto(){
   count.textContent=files.length+' fotos';
   prev.disabled=index===0;
   next.disabled=index===filteredFiles.length-1;
-  renderPhotoThumbnails(filteredFiles,index,(i)=>{index=i;showPhoto();});
+  renderPhotoThumbnails(filteredFiles,index,(i)=>{index=i;showPhoto();panel.classList.remove('visible');window.loadStored360?.(filteredFiles[i]);});
  }
  prev.addEventListener('click',()=>{if(index>0){index--;showPhoto();}});
  next.addEventListener('click',()=>{if(index<filteredFiles.length-1){index++;showPhoto();}});
@@ -873,6 +903,7 @@ function showPhoto(){
  }
  search.addEventListener('input',filterPhotos);
  clearSearch.addEventListener('click',()=>{search.value='';filterPhotos();search.focus();});
+ const pageSizeSelect=document.getElementById('photoPageSize');pageSizeSelect?.addEventListener('change',()=>{pageSize=Math.max(1,Number(pageSizeSelect.value)||12);showPhoto();});
  preview.addEventListener('error',()=>{name.textContent='No se pudo cargar esta vista previa';});
    async function readCaptureDate(file){
    try{
