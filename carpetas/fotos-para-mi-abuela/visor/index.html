@@ -813,7 +813,7 @@ init();
   list.slice(start,start+pageSize).forEach((file,offset)=>{
    const i=start+offset,card=document.createElement('button');card.type='button';card.className='photoThumb'+(i===selected?' active':'');
    card.setAttribute('aria-label','Abrir '+file+' en 360 grados');
-   const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.alt='';img.dataset.file=file;
+   const img=document.createElement('img');img.loading='eager';img.decoding='async';img.alt='';img.dataset.file=file;
    img.src='data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
    const label=document.createElement('span');label.textContent=file;card.append(img,label);
    card.addEventListener('click',()=>onPick(i));items.append(card);
