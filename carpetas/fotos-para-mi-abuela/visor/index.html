@@ -829,7 +829,7 @@ init();
  image.addEventListener('error',()=>{image.alt='No se pudo cargar '+(visible[index]||'la fotografía');});
    async function readCaptureDate(file){
    try{
-    const response=await fetch('./fotos/'+encodeURIComponent(file),{cache:'force-cache'});
+    const response=await fetch('./fotos/'+encodeURIComponent(file),{cache:'force-cache',headers:{Range:'bytes=0-65535'}});
     if(!response.ok)return null;
     const buffer=await response.arrayBuffer(),view=new DataView(buffer);
     if(view.getUint16(0)!==0xFFD8)return null;
@@ -872,7 +872,11 @@ try{
   const data=await response.json();
   if(!Array.isArray(data))throw new Error('El archivo lista.json no contiene una lista válida.');
   files=[...new Set(data.filter(file=>typeof file==='string'&&file.trim()).map(file=>file.trim()))];
-   const dated=await Promise.all(files.map(async file=>({file,date:await readCaptureDate(file)})));
+   const dated=[];
+   for(let start=0;start<files.length;start+=5){
+    const batch=await Promise.all(files.slice(start,start+5).map(async file=>({file,date:await readCaptureDate(file)})));
+    dated.push(...batch);
+   }
    dated.sort((a,b)=>{
     if(a.date!==null&&b.date!==null)return a.date-b.date;
     if(a.date!==null)return -1;
