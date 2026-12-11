@@ -15,7 +15,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "$ext = @('.jpg','.jpeg','.png','.webp','.tif','.tiff','.bmp','.gif');" ^
   "$files = @(Get-ChildItem -LiteralPath $dir -File | Where-Object { $_.Extension.ToLowerInvariant() -in $ext } | Sort-Object Name | ForEach-Object { $_.Name });" ^
   "$json = ConvertTo-Json -InputObject $files;" ^
-  "$out = Join-Path $dir 'lista.txt';" ^
+  "$out = Join-Path $dir 'lista.json';" ^
   "$json | Set-Content -LiteralPath $out -Encoding UTF8;" ^
   "Write-Host ('Fotos encontradas: ' + $files.Count);" ^
   "Write-Host ('Lista guardada en: ' + $out)"
@@ -27,5 +27,5 @@ if errorlevel 1 (
 )
 
 echo.
-echo LISTA.TXT ACTUALIZADA CORRECTAMENTE
+echo LISTA.JSON ACTUALIZADA CORRECTAMENTE
 pause
