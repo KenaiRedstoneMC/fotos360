@@ -797,22 +797,38 @@ init();
   preload.src='./fotos/'+encodeURIComponent(upcoming)+'?v='+Date.now();
  }
  function renderPhotoThumbnails(list,selected,onPick){
-  const grid=document.getElementById('photoThumbnails');
-  if(!grid)return;
+  const grid=document.getElementById('photoThumbnails');if(!grid)return;
+  const pageSize=8;
+  let page=Math.max(0,Math.floor(selected/pageSize));
+  const pages=Math.max(1,Math.ceil(list.length/pageSize));
+  page=Math.min(page,pages-1);
   grid.replaceChildren();
-  const fragment=document.createDocumentFragment();
-  list.forEach((file,i)=>{
-   const card=document.createElement('button');
-   card.type='button';card.className='photoThumb'+(i===selected?' active':'');
-   card.setAttribute('aria-label','Seleccionar '+file);
-   const img=document.createElement('img');img.loading='lazy';img.decoding='async';
-   img.src='./fotos/'+encodeURIComponent(file);img.alt='';
-   const label=document.createElement('span');label.textContent=file;
-   card.append(img,label);
-   card.addEventListener('click',()=>onPick(i));
-   fragment.appendChild(card);
+  grid.classList.add('photoGalleryPaged');
+  const previous=document.createElement('button');
+  previous.type='button';previous.className='photoGalleryArrow';previous.textContent='←';
+  previous.setAttribute('aria-label','Página anterior de fotografías');
+  previous.disabled=page===0;
+  previous.addEventListener('click',()=>renderPhotoThumbnails(list,Math.max(0,(page-1)*pageSize),onPick));
+  const items=document.createElement('div');items.className='photoGalleryItems';
+  const start=page*pageSize;
+  list.slice(start,start+pageSize).forEach((file,offset)=>{
+    const i=start+offset;
+    const card=document.createElement('button');card.type='button';card.className='photoThumb'+(i===selected?' active':'');
+    card.setAttribute('aria-label','Abrir '+file+' en 360 grados');
+    const img=document.createElement('img');img.loading='lazy';img.decoding='async';
+    img.src='./fotos/'+encodeURIComponent(file);img.alt='';
+    const label=document.createElement('span');label.textContent=file;
+    card.append(img,label);
+    card.addEventListener('click',()=>onPick(i));
+    items.appendChild(card);
   });
-  grid.appendChild(fragment);
+  const next=document.createElement('button');
+  next.type='button';next.className='photoGalleryArrow';next.textContent='→';
+  next.setAttribute('aria-label','Página siguiente de fotografías');
+  next.disabled=page>=pages-1;
+  next.addEventListener('click',()=>renderPhotoThumbnails(list,Math.min(list.length-1,(page+1)*pageSize),onPick));
+  const info=document.createElement('span');info.className='photoGalleryPage';info.textContent=(page+1)+' / '+pages;
+  grid.append(previous,items,next,info);
  }
  function show(){
   if(!visible.length){
@@ -830,7 +846,7 @@ init();
   count.textContent=visible.length===files.length?files.length+' fotos':visible.length+' de '+files.length+' fotos';
   open.disabled=false;prev.disabled=visible.length<2;next.disabled=visible.length<2;
   preloadNext();
-  renderPhotoThumbnails(visible,index,(i)=>{index=i;show();});
+  renderPhotoThumbnails(visible,index,(i)=>{index=i;show();window.loadStored360?.(visible[i]);});
  }
  function filter(){
   const query=search.value.trim().toLocaleLowerCase();
