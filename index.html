@@ -835,7 +835,22 @@ init();
   if(panel.classList.contains('visible'))panel.classList.remove('visible');
   else{document.getElementById('welcome')?.classList.add('hidden');panel.classList.add('visible');}
  });
- function showPhoto(){
+  function renderPhotoThumbnails(list,selected,onPick){
+  const grid=document.getElementById('photoThumbnails');if(!grid)return;
+  const same=grid.children.length===list.length&&list.every((file,i)=>grid.children[i]?.dataset.file===file);
+  if(!same){
+   grid.replaceChildren();const fragment=document.createDocumentFragment();
+   list.forEach((file,i)=>{
+    const card=document.createElement('button');card.type='button';card.dataset.file=file;card.className='photoThumb';
+    card.setAttribute('aria-label','Seleccionar '+file);
+    const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.src='./fotos/'+encodeURIComponent(file);img.alt='';
+    const label=document.createElement('span');label.textContent=file;card.append(img,label);
+    card.addEventListener('click',()=>onPick(i));fragment.appendChild(card);
+   });grid.appendChild(fragment);
+  }
+  Array.from(grid.children).forEach((card,i)=>{const active=i===selected;card.classList.toggle('active',active);if(active)card.setAttribute('aria-current','true');else card.removeAttribute('aria-current');});
+ }
+function showPhoto(){
   if(!filteredFiles.length){preview.removeAttribute('src');name.textContent='No se encontraron fotografías.';position.textContent='0 resultados';prev.disabled=next.disabled=true;return;}
   const file=filteredFiles[index];
   refreshPreview(file);
