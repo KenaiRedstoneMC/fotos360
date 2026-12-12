@@ -336,10 +336,10 @@ button:hover,select:hover,.videoLink:hover{
 </style>
 </head>
 <body>
-<div id="stage"></div><div id="photoNav" class="photo-nav" aria-label="Cambiar fotografía"><button id="photoNavPrev" type="button" aria-label="Fotografía anterior" title="Fotografía anterior">‹</button><span>FOTO</span><button id="photoNavNext" type="button" aria-label="Fotografía siguiente" title="Fotografía siguiente">›</button></div>
+<div id="stage"></div><div id="photoNav" class="photo-nav" aria-label="Cambiar fotografía"><button id="photoNavPrev" type="button" aria-label="Fotografía anterior" title="Fotografía anterior">‹</button><button id="photoNavNext" type="button" aria-label="Fotografía siguiente" title="Fotografía siguiente">›</button></div>
 <div id="welcome"><div class="content"><div class="logo">KENAI<span>360</span></div><p>Explora tus fotografías 360° de GoPro MAX en una esfera 3D interactiva.</p><button id="choose">Ver fotografías</button><br><a class="videoLink" href="./carpetas/">📁 Carpetas</a><br><a class="videoLink" href="https://www.youtube.com/playlist?list=PLSdpbsob1cec" target="_blank" rel="noopener noreferrer">▶ Ver vídeos 360° en YouTube</a></div></div>
 <div class="top"><div class="brand">KENAI_<span>360 PLAYER</span></div></div><div class="actions"><button id="controlsToggle" type="button" aria-label="Mostrar u ocultar botones" aria-expanded="false" title="Mostrar u ocultar botones">☰</button><button id="home" title="Volver al inicio">⌂ Inicio</button><button id="toggleGallery">Fotos</button><button id="videos" title="Abrir la lista de vídeos 360°">▶ Vídeos 360°</button><button id="reset" disabled>Recentrar</button><button id="flatMode" disabled title="Ver la foto plana y poder girarla">▭ Plano</button><button id="rotateLeft" disabled title="Girar la panorámica a la izquierda">↶ Girar</button><button id="rotateRight" disabled title="Girar la panorámica a la derecha">Girar ↷</button><select id="effects" aria-label="Efectos" disabled><option value="normal">Normal 360°</option><option value="tiny">Tiny Planet</option><option value="little">Little Planet invertido</option><option value="fisheye">Ojo de pez</option><option value="cinema">Cinemático</option><option value="bw">Blanco y negro</option><option value="warm">Cálido</option><option value="cool">Frío</option></select><button id="download" disabled>↓ Descargar</button><button id="full" disabled>⛶</button><button id="motion" disabled title="Mover la vista inclinando el móvil">🧭 Móvil</button><button id="vr" disabled title="Modo Cardboard para móviles">📱 Cardboard</button><button id="questVR" disabled title="Realidad virtual estereoscópica para Meta Quest 3">🥽 Quest 3 VR</button></div>
-<section id="galleryPanel" aria-label="Galería de fotografías"><div class="galleryHeading"><div><h2>Mis fotografías 360°</h2><small>Fecha de captura · antiguas a nuevas</small></div><small id="photoCount"></small><button id="toggleThumbnails" type="button" aria-expanded="true" title="Ocultar miniaturas">Ocultar miniaturas</button></div><div id="photoChooser" class="photoChooser"><button id="photoPrev" type="button" aria-label="Fotografía anterior">←</button><button id="photoSelect" class="photoSelect" type="button"><img id="photoPreview" alt="Vista previa"><span id="photoName">Cargando fotografías…</span></button><button id="photoNext" type="button" aria-label="Fotografía siguiente">→</button></div><div id="photoThumbnails" aria-label="Seleccionar fotografía"></div><div class="photoSearch"><input id="photoSearchInput" type="search" placeholder="Buscar fotografía por nombre…" aria-label="Buscar fotografías por texto" autocomplete="off"><button id="photoSearchClear" type="button">Limpiar</button></div><div class="photoGalleryControls"><label for="photoPageSize">Fotos por página</label><select id="photoPageSize" aria-label="Cantidad de miniaturas por página"><option value="8">8</option><option value="12" selected>12</option><option value="20">20</option><option value="32">32</option></select></div><div id="photoPosition" class="photoPosition"></div></section><div id="status">Arrastra para girar la vista · Pellizca o usa la rueda para zoom · Usa ↶ ↷ para girar la foto</div><button id="vrExit" type="button">✕ Salir de VR</button>
+<section id="galleryPanel" aria-label="Galería de fotografías"><div class="galleryHeading"><div><h2>Mis fotografías 360°</h2><small>Fecha de captura · antiguas a nuevas</small></div><small id="photoCount"></small><button id="toggleThumbnails" type="button" aria-expanded="true" title="Ocultar miniaturas">Ocultar miniaturas</button></div><div id="photoChooser" class="photoChooser"><button id="photoPrev" type="button" aria-label="Fotografía anterior">←</button><button id="photoSelect" class="photoSelect" type="button"><img id="photoPreview" alt="Vista previa"><span id="photoName">Cargando fotografías…</span></button><button id="photoNext" type="button" aria-label="Fotografía siguiente">→</button></div><div id="photoThumbnails" aria-label="Seleccionar fotografía"></div><div class="photoSearch"><input id="photoSearchInput" type="search" placeholder="Buscar fotografía por nombre…" aria-label="Buscar fotografías por texto" autocomplete="off"><button id="photoSearchClear" type="button">Limpiar</button></div><div class="photoGalleryControls"><label for="photoPageSize">Fotos por página</label><select id="photoPageSize" aria-label="Cantidad de miniaturas por página"><option value="8" selected>8</option><option value="12">12</option><option value="20">20</option><option value="32">32</option></select></div><div id="photoPosition" class="photoPosition"></div></section><div id="status">Arrastra para girar la vista · Pellizca o usa la rueda para zoom · Usa ↶ ↷ para girar la foto</div><button id="vrExit" type="button">✕ Salir de VR</button>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
 </script>
@@ -690,38 +690,55 @@ const releaseLook=()=>{dragPointer=null;};
 document.addEventListener('pointerup',releaseLook);
 document.addEventListener('pointercancel',releaseLook);
 let imageLoadToken=0;
-function loadImage(source,name){
+async function loadImage(source,name){
  document.getElementById('photoNav')?.classList.add('visible');
  if(flatCanvas){flatCanvas.remove();flatCanvas=null;}
  flatScale=1;flatRotation=0;
  currentFile=name;
  const requestToken=++imageLoadToken;
- status.textContent='Cargando '+name+' en la esfera 3D…';
+ status.textContent='Cargando fotografía…';
  if(!renderer||!scene||!camera){status.textContent='El visor 3D no se ha iniciado. Recarga la página.';return;}
- const loader=new THREE.TextureLoader();
- loader.load(source,(loadedTexture)=>{
-  if(requestToken!==imageLoadToken){loadedTexture.dispose();return;}
+ try{
+  // Reducir la imagen en memoria antes de subirla a la GPU; el JPG original no se modifica.
+  const response=await fetch(source,{cache:'force-cache'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const blob=await response.blob();
+  let bitmap;
+  if('createImageBitmap' in window){
+   bitmap=await createImageBitmap(blob,{resizeWidth:4096,resizeQuality:'high'});
+  }else{
+   const objectUrl=URL.createObjectURL(blob);
+   bitmap=await new Promise((resolve,reject)=>{
+    const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=objectUrl;
+   });
+   URL.revokeObjectURL(objectUrl);
+  }
+  if(requestToken!==imageLoadToken){bitmap.close?.();return;}
+  const loadedTexture=new THREE.Texture(bitmap);
+  loadedTexture.needsUpdate=true;
+  loadedTexture.colorSpace=THREE.SRGBColorSpace;
+  loadedTexture.mapping=THREE.UVMapping;
+  loadedTexture.generateMipmaps=false;
+  loadedTexture.minFilter=THREE.LinearFilter;
+  loadedTexture.magFilter=THREE.LinearFilter;
+  loadedTexture.anisotropy=1;
   if(texture)texture.dispose();texture=loadedTexture;
-  texture.colorSpace=THREE.SRGBColorSpace;
-  texture.mapping=THREE.UVMapping;
-  texture.generateMipmaps=false;
-  texture.minFilter=THREE.LinearFilter;
-  texture.magFilter=THREE.LinearFilter;
-  texture.anisotropy=1;
   if(sphere){scene.remove(sphere);sphere.geometry.dispose();sphere.material.dispose()}
-  // Adaptar la esfera al formato real de cada JPG. Un 2:1 cubre 360° x 180°;
-  // formatos más anchos (por ejemplo 3:1) cubren menos ángulo vertical.
-  const aspect=loadedTexture.image.width/loadedTexture.image.height;
+  const aspect=bitmap.width/bitmap.height;
   const verticalAngle=Math.min(Math.PI,Math.PI*2/aspect);
   const thetaStart=(Math.PI-verticalAngle)/2;
-  const geometry=new THREE.SphereGeometry(500,96,64,0,Math.PI*2,thetaStart,verticalAngle);
+  const geometry=new THREE.SphereGeometry(500,64,40,0,Math.PI*2,thetaStart,verticalAngle);
   geometry.scale(-1,1,1);
   const material=new THREE.MeshBasicMaterial({map:texture,side:THREE.FrontSide,toneMapped:false});
   sphere=new THREE.Mesh(geometry,material);scene.add(sphere);
   controls.target.set(0,0,0);camera.position.set(0,0,.01);camera.fov=75;sphere.rotation.set(0,0,0);camera.updateProjectionMatrix();controls.update();
   loaded=true;welcome.classList.add('hidden');galleryPanel.classList.remove('visible');reset.disabled=false;document.getElementById('flatMode').disabled=false;rotateLeft.disabled=false;rotateRight.disabled=false;full.disabled=false;vrButton.disabled=false;questVRButton.disabled=false;motionButton.disabled=false;document.getElementById('effects').disabled=false;document.getElementById('download').disabled=false;document.getElementById('effects').value='normal';applyEffect('normal');
   status.textContent='Fotografía 360° cargada';
- },undefined,(err)=>{console.error('Fallo cargando imagen:',source,err);status.textContent='No se pudo cargar '+name+'. Comprueba que el JPG existe y que hay conexión.'});
+ }catch(err){
+  if(requestToken!==imageLoadToken)return;
+  console.error('Fallo cargando imagen:',source,err);
+  status.textContent='No se pudo cargar '+name+'. Comprueba que el JPG existe y que hay conexión.';
+ }
 }
 
 let planetScale=1,planetRotation=0,planetDrag=null,planetLastX=0,planetLastY=0;
@@ -883,7 +900,7 @@ init();
   list.slice(start,start+pageSize).forEach((file,offset)=>{
    const i=start+offset,card=document.createElement('button');card.type='button';card.className='photoThumb'+(i===selected?' active':'');
    card.setAttribute('aria-label','Abrir '+file+' en 360 grados');
-   const img=document.createElement('img');img.loading='eager';img.decoding='async';img.alt='';img.dataset.file=file;
+   const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.fetchPriority='low';img.alt='';img.dataset.file=file;
    img.src='data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
    const label=document.createElement('span');label.textContent=file;card.append(img,label);
    card.addEventListener('click',()=>onPick(i));items.append(card);
@@ -892,7 +909,6 @@ init();
   next.setAttribute('aria-label','Página siguiente');next.addEventListener('click',()=>renderPhotoThumbnails(list,Math.min(list.length-1,(page+1)*pageSize),onPick));
   const info=document.createElement('span');info.className='photoGalleryPage';info.textContent=(page+1)+' / '+pages;grid.append(previous,items,next,info);
   items.querySelectorAll('img[data-file]').forEach(img=>{
-   img.loading='lazy';img.decoding='async';
    img.src='./fotos/'+encodeURIComponent(img.dataset.file);
   });
  }
