@@ -814,7 +814,16 @@ document.getElementById('download').addEventListener('click',()=>{
  status.textContent='Descargando la vista actual: '+mode;
 });
 
-window.loadStored360=(file)=>loadImage('./fotos/'+encodeURIComponent(file),file.split('/').pop());
+window.loadStored360=(file)=>{
+ const cleanName=String(file).split('/').pop().split('\\\\').pop();
+ const matchingIndex=filteredFiles.findIndex(item=>item===cleanName);
+ if(matchingIndex>=0&&matchingIndex!==index){index=matchingIndex;showPhoto();}
+ else if(matchingIndex<0){
+  const grid=document.getElementById('photoThumbnails');
+  if(grid){grid.replaceChildren();grid.hidden=true;}
+ }
+ loadImage('./fotos/'+String(file).split('/').map(part=>encodeURIComponent(part)).join('/'),cleanName);
+};
 document.getElementById('photoNavPrev')?.addEventListener('click',()=>window.stepStored360?.(-1));
 document.getElementById('photoNavNext')?.addEventListener('click',()=>window.stepStored360?.(1));
 
