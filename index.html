@@ -338,7 +338,7 @@ button:hover,select:hover,.videoLink:hover{
 <div id="stage"></div>
 <div id="welcome"><div class="content"><div class="logo">KENAI<span>360</span></div><p>Explora tus fotografías 360° de GoPro MAX en una esfera 3D interactiva.</p><button id="choose">Ver fotografías</button><br><a class="videoLink" href="./carpetas/">📁 Carpetas</a><br><a class="videoLink" href="https://www.youtube.com/playlist?list=PLSdpbsob1cec" target="_blank" rel="noopener noreferrer">▶ Ver vídeos 360° en YouTube</a></div></div>
 <div class="top"><div class="brand">KENAI_<span>360 PLAYER</span></div></div><div class="actions"><button id="controlsToggle" type="button" aria-label="Mostrar u ocultar botones" aria-expanded="false" title="Mostrar u ocultar botones">☰</button><button id="home" title="Volver al inicio">⌂ Inicio</button><button id="toggleGallery">Fotos</button><button id="videos" title="Abrir la lista de vídeos 360°">▶ Vídeos 360°</button><button id="reset" disabled>Recentrar</button><button id="flatMode" disabled title="Ver la foto plana y poder girarla">▭ Plano</button><button id="rotateLeft" disabled title="Girar la panorámica a la izquierda">↶ Girar</button><button id="rotateRight" disabled title="Girar la panorámica a la derecha">Girar ↷</button><select id="effects" aria-label="Efectos" disabled><option value="normal">Normal 360°</option><option value="tiny">Tiny Planet</option><option value="little">Little Planet invertido</option><option value="fisheye">Ojo de pez</option><option value="cinema">Cinemático</option><option value="bw">Blanco y negro</option><option value="warm">Cálido</option><option value="cool">Frío</option></select><button id="download" disabled>↓ Descargar</button><button id="full" disabled>⛶</button><button id="motion" disabled title="Mover la vista inclinando el móvil">🧭 Móvil</button><button id="vr" disabled title="Modo Cardboard para móviles">📱 Cardboard</button><button id="questVR" disabled title="Realidad virtual estereoscópica para Meta Quest 3">🥽 Quest 3 VR</button></div>
-<section id="galleryPanel" aria-label="Galería de fotografías"><div class="galleryHeading"><div><h2>Mis fotografías 360°</h2><small>Fecha de captura · antiguas a nuevas</small></div><small id="photoCount"></small></div><div id="photoChooser" class="photoChooser"><button id="photoPrev" type="button" aria-label="Fotografía anterior">←</button><button id="photoSelect" class="photoSelect" type="button"><img id="photoPreview" alt="Vista previa"><span id="photoName">Cargando fotografías…</span></button><button id="photoNext" type="button" aria-label="Fotografía siguiente">→</button></div><div id="photoThumbnails" aria-label="Seleccionar fotografía"></div><div class="photoSearch"><input id="photoSearchInput" type="search" placeholder="Buscar fotografía por nombre…" aria-label="Buscar fotografías por texto" autocomplete="off"><button id="photoSearchClear" type="button">Limpiar</button></div><div class="photoGalleryControls"><label for="photoPageSize">Fotos por página</label><select id="photoPageSize" aria-label="Cantidad de miniaturas por página"><option value="8">8</option><option value="12" selected>12</option><option value="20">20</option><option value="32">32</option></select></div><div id="photoPosition" class="photoPosition"></div></section><div id="status">Arrastra para girar la vista · Pellizca o usa la rueda para zoom · Usa ↶ ↷ para girar la foto</div><button id="vrExit" type="button">✕ Salir de VR</button>
+<section id="galleryPanel" aria-label="Galería de fotografías"><div class="galleryHeading"><div><h2>Mis fotografías 360°</h2><small>Fecha de captura · antiguas a nuevas</small></div><small id="photoCount"></small><button id="toggleThumbnails" type="button" aria-expanded="true" title="Ocultar miniaturas">Ocultar miniaturas</button></div><div id="photoChooser" class="photoChooser"><button id="photoPrev" type="button" aria-label="Fotografía anterior">←</button><button id="photoSelect" class="photoSelect" type="button"><img id="photoPreview" alt="Vista previa"><span id="photoName">Cargando fotografías…</span></button><button id="photoNext" type="button" aria-label="Fotografía siguiente">→</button></div><div id="photoThumbnails" aria-label="Seleccionar fotografía"></div><div class="photoSearch"><input id="photoSearchInput" type="search" placeholder="Buscar fotografía por nombre…" aria-label="Buscar fotografías por texto" autocomplete="off"><button id="photoSearchClear" type="button">Limpiar</button></div><div class="photoGalleryControls"><label for="photoPageSize">Fotos por página</label><select id="photoPageSize" aria-label="Cantidad de miniaturas por página"><option value="8">8</option><option value="12" selected>12</option><option value="20">20</option><option value="32">32</option></select></div><div id="photoPosition" class="photoPosition"></div></section><div id="status">Arrastra para girar la vista · Pellizca o usa la rueda para zoom · Usa ↶ ↷ para girar la foto</div><button id="vrExit" type="button">✕ Salir de VR</button>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
 </script>
@@ -829,7 +829,7 @@ init();
  const prev=document.getElementById('photoPrev');
  const next=document.getElementById('photoNext');
  const select=document.getElementById('photoSelect');
- let files=[],filteredFiles=[],index=0,pageSize=12;
+ let files=[],filteredFiles=[],index=0,pageSize=12,thumbnailsVisible=true;
  let previewRequest=0,previewObjectUrl=null;
  function refreshPreview(file){
   const url='./fotos/'+encodeURIComponent(file);
@@ -841,8 +841,20 @@ init();
   if(panel.classList.contains('visible'))panel.classList.remove('visible');
   else{document.getElementById('welcome')?.classList.add('hidden');panel.classList.add('visible');}
  });
+ const thumbnailsToggle=document.getElementById('toggleThumbnails');
+ thumbnailsToggle?.addEventListener('click',()=>{
+  thumbnailsVisible=!thumbnailsVisible;
+  thumbnailsToggle.textContent=thumbnailsVisible?'Ocultar miniaturas':'Mostrar miniaturas';
+  thumbnailsToggle.setAttribute('aria-expanded',String(thumbnailsVisible));
+  thumbnailsToggle.title=thumbnailsVisible?'Ocultar miniaturas para aligerar la galería':'Mostrar miniaturas';
+  const grid=document.getElementById('photoThumbnails');
+  if(!thumbnailsVisible&&grid){grid.replaceChildren();grid.hidden=true;}
+  else if(thumbnailsVisible){showPhoto();}
+ });
   function renderPhotoThumbnails(list,selected,onPick){
   const grid=document.getElementById('photoThumbnails');if(!grid)return;
+  if(!thumbnailsVisible){grid.replaceChildren();grid.hidden=true;return;}
+  grid.hidden=false;
   const pages=Math.max(1,Math.ceil(list.length/pageSize));
   const page=Math.max(0,Math.min(pages-1,Math.floor(selected/pageSize)));
   grid.replaceChildren();grid.classList.add('photoGalleryPaged');
