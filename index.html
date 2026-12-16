@@ -714,7 +714,26 @@ async function loadImage(source,name){
    URL.revokeObjectURL(objectUrl);
   }
   if(requestToken!==imageLoadToken){bitmap.close?.();return;}
-  const loadedTexture=new THREE.Texture(bitmap);
+
+  // Normalizar todas las fotografías a una textura equirectangular 2:1.
+  // Se conserva la imagen completa centrada y se rellenan los márgenes con
+  // una ampliación suavizada de la propia foto, evitando deformar la esfera.
+  const panoCanvas=document.createElement('canvas');
+  panoCanvas.width=4096;
+  panoCanvas.height=2048;
+  const panoCtx=panoCanvas.getContext('2d');
+  const coverScale=Math.max(panoCanvas.width/bitmap.width,panoCanvas.height/bitmap.height);
+  const coverW=bitmap.width*coverScale,coverH=bitmap.height*coverScale;
+  panoCtx.save();
+  panoCtx.filter='blur(34px) brightness(.72)';
+  panoCtx.drawImage(bitmap,(panoCanvas.width-coverW)/2,(panoCanvas.height-coverH)/2,coverW,coverH);
+  panoCtx.restore();
+  const fitScale=Math.min(panoCanvas.width/bitmap.width,panoCanvas.height/bitmap.height);
+  const fitW=bitmap.width*fitScale,fitH=bitmap.height*fitScale;
+  panoCtx.drawImage(bitmap,(panoCanvas.width-fitW)/2,(panoCanvas.height-fitH)/2,fitW,fitH);
+  bitmap.close?.();
+
+  const loadedTexture=new THREE.CanvasTexture(panoCanvas);
   loadedTexture.needsUpdate=true;
   loadedTexture.colorSpace=THREE.SRGBColorSpace;
   loadedTexture.mapping=THREE.UVMapping;
@@ -724,10 +743,8 @@ async function loadImage(source,name){
   loadedTexture.anisotropy=1;
   if(texture)texture.dispose();texture=loadedTexture;
   if(sphere){scene.remove(sphere);sphere.geometry.dispose();sphere.material.dispose()}
-  const aspect=bitmap.width/bitmap.height;
-  const verticalAngle=Math.min(Math.PI,Math.PI*2/aspect);
-  const thetaStart=(Math.PI-verticalAngle)/2;
-  const geometry=new THREE.SphereGeometry(500,64,40,0,Math.PI*2,thetaStart,verticalAngle);
+  // La esfera siempre cubre los 360° horizontales y 180° verticales.
+  const geometry=new THREE.SphereGeometry(500,96,64,0,Math.PI*2,0,Math.PI);
   geometry.scale(-1,1,1);
   const material=new THREE.MeshBasicMaterial({map:texture,side:THREE.FrontSide,toneMapped:false});
   sphere=new THREE.Mesh(geometry,material);scene.add(sphere);
