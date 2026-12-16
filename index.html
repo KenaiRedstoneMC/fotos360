@@ -507,8 +507,8 @@ let renderLoopActive=false;
 function animate(){if(!renderer||renderLoopActive)return;renderLoopActive=true;let lastFrame=0;renderer.setAnimationLoop((time)=>{if(document.hidden&&!xrMode)return;if(!xrMode&&time-lastFrame<33)return;lastFrame=time;if(controls&&controls.enabled)controls.update();if(loaded||xrMode)drawFrame();});}
 function pauseRendering(){if(renderer&&renderLoopActive&&!xrMode){renderer.setAnimationLoop(null);renderLoopActive=false;}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseRendering();else if(loaded&&!xrMode)animate();});
-function showGallery(){welcome.classList.add('hidden');galleryPanel.classList.add('visible')}
-function showHome(){galleryPanel.classList.remove('visible');welcome.classList.remove('hidden')}
+function showGallery(){welcome.classList.add('hidden');galleryPanel.classList.add('visible');pauseRendering()}
+function showHome(){galleryPanel.classList.remove('visible');welcome.classList.remove('hidden');if(loaded&&!flatCanvas)animate()}
 document.getElementById('choose').addEventListener('click',showGallery);
 document.getElementById('home').addEventListener('click',showHome);
 document.getElementById('videos').addEventListener('click',()=>window.open('https://www.youtube.com/playlist?list=PLSdpbsob1cec','_blank','noopener,noreferrer'));
@@ -730,7 +730,7 @@ async function loadImage(source,name){
   const response=await fetch(source,{cache:'force-cache'});
   if(!response.ok)throw new Error('HTTP '+response.status);
   const blob=await response.blob();
-  if('createImageBitmap' in window)bitmap=await createImageBitmap(blob,{resizeWidth:4096,resizeQuality:'high'});
+  if('createImageBitmap' in window){bitmap=await createImageBitmap(blob);if(bitmap.width>4096){const reduced=await createImageBitmap(bitmap,{resizeWidth:4096,resizeQuality:'high'});bitmap.close?.();bitmap=reduced;}}
   else{
    const objectUrl=URL.createObjectURL(blob);
    try{bitmap=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=objectUrl;});}
@@ -770,7 +770,7 @@ async function loadImage(source,name){
    document.getElementById('flatMode').textContent='Foto normal';updateFlatTransform();
    status.textContent='Fotografía normal · '+originalWidth+'×'+originalHeight+' · '+originalRatio.toFixed(2)+':1';
   }
-  animate();
+  if(isEquirectangular)animate();else pauseRendering();
  }catch(err){
   bitmap?.close?.();if(requestToken!==imageLoadToken)return;
   console.error('Fallo cargando imagen:',source,err);
@@ -860,13 +860,14 @@ document.getElementById('download').addEventListener('click',()=>{
  }
  ctx.drawImage(sourceCanvas,0,0,output.width,output.height);
  const a=document.createElement('a');
- const base=currentFile.replace(/\\.jpe?g$/i,'');
+ const base=currentFile.replace(/\\.(jpe?g|png|webp|avif)$/i,'');
  a.download=base+'_'+mode+'_KENAI360.png';
  a.href=output.toDataURL('image/png');
  document.body.appendChild(a);a.click();a.remove();
  status.textContent='Descargando la vista actual: '+mode;
 });
 
+window.pause360Rendering=pauseRendering;window.resume360Rendering=()=>{if(loaded&&!flatCanvas)animate()};
 window.loadStored360=(file)=>{
  const cleanName=String(file).split('/').pop().split('\\\\').pop();
  window.syncGallerySelection?.(cleanName);
@@ -910,8 +911,8 @@ init();
   preview.src=url;
  }
  document.getElementById('toggleGallery').addEventListener('click',()=>{
-  if(panel.classList.contains('visible'))panel.classList.remove('visible');
-  else{document.getElementById('welcome')?.classList.add('hidden');panel.classList.add('visible');}
+  if(panel.classList.contains('visible')){panel.classList.remove('visible');window.resume360Rendering?.();}
+  else{document.getElementById('welcome')?.classList.add('hidden');panel.classList.add('visible');window.pause360Rendering?.();}
  });
  const thumbnailsToggle=document.getElementById('toggleThumbnails');
  thumbnailsToggle?.addEventListener('click',()=>{
