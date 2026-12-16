@@ -298,6 +298,27 @@ body.vr-mode .actions.mobile-collapsed #controlsToggle{display:inline-flex!impor
 .photoGalleryItems .photoThumb{overflow:hidden}
 @media(max-width:600px){.photoGalleryControls{font-size:.75rem}.photoGalleryControls select{padding:7px 9px}}
  .photo-nav{position:fixed;z-index:22;left:0;right:0;top:50%;transform:translateY(-50%);display:none;align-items:center;justify-content:space-between;padding:0 14px;pointer-events:none}.photo-nav.visible{display:flex}.photo-nav button{width:48px;height:64px;padding:0;border:1px solid #ffffff55;border-radius:16px;background:rgba(4,18,35,.58);color:#fff;font-size:2.5rem;line-height:1;pointer-events:auto;backdrop-filter:blur(8px)}.photo-nav button:disabled{opacity:.22}.photo-nav span{position:absolute;left:50%;transform:translateX(-50%);padding:5px 10px;border-radius:20px;background:#06142688;color:#ffffffaa;font-size:.62rem;letter-spacing:.18em;pointer-events:none}body.vr-mode .photo-nav,body.xr-mode .photo-nav{display:none!important}@media(max-width:600px){.photo-nav{padding:0 7px}.photo-nav button{width:38px;height:52px;font-size:2rem;border-radius:13px}}
+
+/* KENAI360: barra de controles sencilla, visible y ordenada */
+.actions{
+ position:fixed!important;z-index:60!important;left:50%!important;right:auto!important;
+ top:auto!important;bottom:max(14px,env(safe-area-inset-bottom))!important;
+ transform:translateX(-50%)!important;display:flex!important;flex-flow:row wrap!important;
+ align-items:center!important;justify-content:center!important;gap:7px!important;
+ width:max-content;max-width:calc(100vw - 24px)!important;max-height:34vh;overflow-y:auto;
+ padding:9px!important;border:1px solid #00d9ff55;border-radius:16px;
+ background:rgba(4,13,25,.94);box-shadow:0 12px 35px #000b,0 0 22px #00d9ff18;
+ backdrop-filter:blur(14px);pointer-events:auto;
+}
+.actions button,.actions select{flex:0 0 auto;min-height:36px;white-space:nowrap;font-size:.78rem;padding:8px 11px}
+.actions #effects{max-width:175px}
+@media(max-width:700px){
+ .actions{bottom:max(8px,env(safe-area-inset-bottom))!important;gap:5px!important;
+  max-width:calc(100vw - 14px)!important;max-height:38vh;padding:7px!important;border-radius:13px}
+ .actions button,.actions select{min-height:32px;font-size:.68rem;padding:7px 8px}
+ .actions #effects{max-width:135px}
+}
+body.vr-mode .actions,body.xr-mode .actions{display:none!important}
 </style>
 
 <style id="performance-no-neon">
@@ -341,7 +362,6 @@ button:hover,select:hover,.videoLink:hover{
 <div id="welcome"><div class="content"><div class="logo">KENAI<span>360</span></div><p>Explora tus fotografías 360° de GoPro MAX en una esfera 3D interactiva.</p><button id="choose">Ver fotografías</button><br><a class="videoLink" href="./carpetas/">📁 Carpetas</a><br><a class="videoLink" href="https://www.youtube.com/playlist?list=PLSdpbsob1cec" target="_blank" rel="noopener noreferrer">▶ Ver vídeos 360° en YouTube</a></div></div>
 <div class="top"><div class="brand">KENAI_<span>360 PLAYER</span></div></div>
 <div class="actions">
-<button id="controlsToggle" type="button" aria-label="Mostrar u ocultar botones" aria-expanded="false" title="Mostrar u ocultar botones">☰</button>
 <button id="home" title="Volver al inicio">⌂ Inicio</button>
 <button id="toggleGallery">Fotos</button>
 <button id="videos" title="Abrir la lista de vídeos 360°">▶ Vídeos 360°</button>
@@ -353,7 +373,7 @@ button:hover,select:hover,.videoLink:hover{
 <option value="normal">Normal 360°</option><option value="tiny">Tiny Planet</option><option value="little">Little Planet invertido</option><option value="fisheye">Ojo de pez</option><option value="cinema">Cinemático</option><option value="bw">Blanco y negro</option><option value="warm">Cálido</option><option value="cool">Frío</option>
 </select>
 <button id="download" disabled>↓ Descargar</button>
-<button id="full" disabled>⛶</button>
+<button id="full" disabled title="Pantalla completa">⛶ Pantalla</button>
 <button id="motion" disabled title="Mover la vista inclinando el móvil">🧭 Móvil</button>
 <button id="vr" disabled title="Modo Cardboard para móviles">📱 Cardboard</button>
 <button id="questVR" disabled title="Realidad virtual estereoscópica para Meta Quest 3">🥽 Quest 3 VR</button>
@@ -368,18 +388,6 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const stage=document.getElementById('stage');
 
-// En móvil, la barra empieza plegada para dejar libre la fotografía.
-const controlsBar=document.querySelector('.actions');
-const controlsToggle=document.getElementById('controlsToggle');
-if(controlsBar&&controlsToggle){
- controlsBar.classList.add('mobile-collapsed');
- controlsToggle.addEventListener('click',()=>{
-  const collapsed=controlsBar.classList.toggle('mobile-collapsed');
-  controlsToggle.setAttribute('aria-expanded',String(!collapsed));
-  controlsToggle.textContent=collapsed?'☰':'✕';
-  controlsToggle.title=collapsed?'Mostrar botones':'Ocultar botones';
- });
-}
 
 const galleryPanel=document.getElementById('galleryPanel'),galleryGrid=document.getElementById('galleryGrid');
 const welcome=document.getElementById('welcome'),status=document.getElementById('status');
