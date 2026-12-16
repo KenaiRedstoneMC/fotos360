@@ -705,7 +705,7 @@ async function loadImage(source,name){
   const blob=await response.blob();
   let bitmap;
   if('createImageBitmap' in window){
-   bitmap=await createImageBitmap(blob,{resizeWidth:4096,resizeQuality:'high',imageOrientation:'flipY'});
+   bitmap=await createImageBitmap(blob,{resizeWidth:4096,resizeQuality:'high'});
   }else{
    const objectUrl=URL.createObjectURL(blob);
    bitmap=await new Promise((resolve,reject)=>{
@@ -728,6 +728,15 @@ async function loadImage(source,name){
   panoCanvas.width=4096;
   panoCanvas.height=2048;
   const panoCtx=panoCanvas.getContext('2d');
+  // Las fotos normales se conservan también en su proporción original
+  // para mostrarlas como fotografía plana, no como una falsa esfera 360°.
+  let normalPhotoCanvas=null;
+  if(!isEquirectangular){
+   normalPhotoCanvas=document.createElement('canvas');
+   normalPhotoCanvas.width=originalWidth;
+   normalPhotoCanvas.height=originalHeight;
+   normalPhotoCanvas.getContext('2d').drawImage(bitmap,0,0);
+  }
 
   if(isEquirectangular){
    // Panorámica 2:1: ocupar toda la textura, sin bandas ni recortes.
@@ -762,10 +771,20 @@ async function loadImage(source,name){
   const material=new THREE.MeshBasicMaterial({map:texture,side:THREE.FrontSide,toneMapped:false});
   sphere=new THREE.Mesh(geometry,material);scene.add(sphere);
   controls.target.set(0,0,0);camera.position.set(0,0,.01);camera.fov=75;sphere.rotation.set(0,0,0);camera.updateProjectionMatrix();controls.update();
-  loaded=true;welcome.classList.add('hidden');galleryPanel.classList.remove('visible');reset.disabled=false;document.getElementById('flatMode').disabled=false;rotateLeft.disabled=false;rotateRight.disabled=false;full.disabled=false;vrButton.disabled=false;questVRButton.disabled=false;motionButton.disabled=false;document.getElementById('effects').disabled=false;document.getElementById('download').disabled=false;document.getElementById('effects').value='normal';applyEffect('normal');
+  loaded=true;welcome.classList.add('hidden');galleryPanel.classList.remove('visible');reset.disabled=false;document.getElementById('flatMode').disabled=!isEquirectangular;rotateLeft.disabled=false;rotateRight.disabled=false;full.disabled=false;vrButton.disabled=!isEquirectangular;questVRButton.disabled=!isEquirectangular;motionButton.disabled=!isEquirectangular;document.getElementById('effects').disabled=!isEquirectangular;document.getElementById('download').disabled=false;document.getElementById('effects').value='normal';applyEffect('normal');
+  if(!isEquirectangular){
+   renderer.domElement.style.display='none';
+   const photoView=document.createElement('canvas');
+   photoView.width=normalPhotoCanvas.width;photoView.height=normalPhotoCanvas.height;
+   photoView.getContext('2d').drawImage(normalPhotoCanvas,0,0);
+   photoView.id='flatPreview';
+   photoView.style.cssText='position:fixed;z-index:20;inset:0;width:100vw;height:100vh;object-fit:contain;background:#080d16;touch-action:pan-y;user-select:none';
+   document.body.appendChild(photoView);flatCanvas=photoView;
+   document.getElementById('flatMode').textContent='Foto normal';
+  }
   status.textContent=isEquirectangular
    ? 'Panorámica 360° · '+originalWidth+'×'+originalHeight+' · 2:1'
-   : 'Foto adaptada · '+originalWidth+'×'+originalHeight+' · '+originalRatio.toFixed(2)+':1';
+   : 'Fotografía normal · '+originalWidth+'×'+originalHeight+' · '+originalRatio.toFixed(2)+':1';
  }catch(err){
   if(requestToken!==imageLoadToken)return;
   console.error('Fallo cargando imagen:',source,err);
