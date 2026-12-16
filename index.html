@@ -335,35 +335,29 @@ button:hover,select:hover,.videoLink:hover{
 @media(max-width:600px){#photoThumbnails{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.photoThumb img{height:76px}.photoThumb span{font-size:.65rem}}
 </style>
 
-/* KENAI360: controles ordenados por secciones */
-.actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-.tool-section{position:relative;min-width:0}
-.tool-section>summary{list-style:none;cursor:pointer;user-select:none;padding:9px 13px;border:1px solid #268fff66;border-radius:13px;background:#0b2947;color:#eaf7ff;font-size:.78rem;font-weight:750;white-space:nowrap}
-.tool-section>summary::-webkit-details-marker{display:none}
-.tool-section>summary::after{content:'⌄';margin-left:8px;color:#75d8ff}
-.tool-section[open]>summary{border-color:#65dfff;background:#10416c}
-.tool-items{position:absolute;bottom:calc(100% + 9px);left:0;display:flex;flex-wrap:wrap;gap:7px;min-width:max-content;max-width:min(440px,90vw);padding:10px;border:1px solid #268fff66;border-radius:15px;background:rgba(3,18,38,.98);z-index:80}
-.tool-items button,.tool-items select{font-size:.76rem;padding:9px 11px}
-#controlsToggle{display:inline-flex!important;align-items:center;justify-content:center;width:38px;height:38px;min-width:38px;padding:0;border-radius:50%;flex:0 0 38px}
-.actions.mobile-collapsed{position:fixed!important;z-index:60!important;top:max(10px,env(safe-area-inset-top))!important;right:10px!important;left:auto!important;bottom:auto!important;transform:none!important;width:38px!important;max-width:38px!important;max-height:38px!important;overflow:visible!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important}
-.actions.mobile-collapsed>:not(#controlsToggle){display:none!important}
-@media(min-width:701px){.actions:not(.mobile-collapsed){left:50%!important;right:auto!important;bottom:14px!important;top:auto!important;transform:translateX(-50%)!important}.tool-items{left:50%;transform:translateX(-50%)}}
-@media(max-width:700px){.actions:not(.mobile-collapsed){top:max(8px,env(safe-area-inset-top))!important;right:8px!important;left:auto!important;bottom:auto!important;transform:none!important;display:flex!important;flex-direction:column;align-items:stretch;max-width:min(88vw,340px);max-height:75vh;overflow:visible;padding:8px;border:1px solid #268fff66;border-radius:16px;background:rgba(3,18,38,.98)}.tool-section>summary{padding:9px 12px}.tool-items{position:static;transform:none;display:flex;min-width:0;max-width:none;margin-top:6px;padding:7px;background:#071a30;box-shadow:none}.tool-items button,.tool-items select{flex:1 1 auto}.actions.mobile-collapsed{display:flex!important}.actions.mobile-collapsed #controlsToggle{display:inline-flex!important}}
-#flatPreview{background:#080d16;object-fit:contain;image-rendering:auto}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </head>
 <body>
 <div id="stage"></div><div id="photoNav" class="photo-nav" aria-label="Cambiar fotografía"><button id="photoNavPrev" type="button" aria-label="Fotografía anterior" title="Fotografía anterior">‹</button><button id="photoNavNext" type="button" aria-label="Fotografía siguiente" title="Fotografía siguiente">›</button></div>
 <div id="welcome"><div class="content"><div class="logo">KENAI<span>360</span></div><p>Explora tus fotografías 360° de GoPro MAX en una esfera 3D interactiva.</p><button id="choose">Ver fotografías</button><br><a class="videoLink" href="./carpetas/">📁 Carpetas</a><br><a class="videoLink" href="https://www.youtube.com/playlist?list=PLSdpbsob1cec" target="_blank" rel="noopener noreferrer">▶ Ver vídeos 360° en YouTube</a></div></div>
 <div class="top"><div class="brand">KENAI_<span>360 PLAYER</span></div></div>
-<nav class="actions" aria-label="Controles del visor">
- <button id="controlsToggle" type="button" aria-label="Mostrar u ocultar secciones" aria-expanded="false" title="Mostrar secciones">☰</button>
- <details class="tool-section"><summary>Galería</summary><div class="tool-items"><button id="home" title="Volver al inicio">⌂ Inicio</button><button id="toggleGallery">Fotos</button><button id="videos" title="Abrir la lista de vídeos 360°">▶ Vídeos 360°</button></div></details>
- <details class="tool-section"><summary>Vista</summary><div class="tool-items"><button id="reset" disabled>Recentrar</button><button id="flatMode" disabled title="Ver la foto plana y poder girarla">▭ Plano</button><button id="rotateLeft" disabled title="Girar la fotografía a la izquierda">↶ Girar</button><button id="rotateRight" disabled title="Girar la fotografía a la derecha">Girar ↷</button><button id="full" disabled>⛶ Pantalla</button></div></details>
- <details class="tool-section"><summary>Efectos</summary><div class="tool-items"><select id="effects" aria-label="Efectos" disabled><option value="normal">Normal 360°</option><option value="tiny">Tiny Planet</option><option value="little">Little Planet invertido</option><option value="fisheye">Ojo de pez</option><option value="cinema">Cinemático</option><option value="bw">Blanco y negro</option><option value="warm">Cálido</option><option value="cool">Frío</option></select></div></details>
- <details class="tool-section"><summary>Realidad virtual</summary><div class="tool-items"><button id="motion" disabled title="Mover la vista inclinando el móvil">🧭 Móvil</button><button id="vr" disabled title="Modo Cardboard para móviles">📱 Cardboard</button><button id="questVR" disabled title="Realidad virtual estereoscópica para Meta Quest 3">🥽 Quest 3 VR</button></div></details>
- <details class="tool-section"><summary>Archivo</summary><div class="tool-items"><button id="download" disabled>↓ Descargar</button></div></details>
-</nav>
+<div class="actions">
+<button id="controlsToggle" type="button" aria-label="Mostrar u ocultar botones" aria-expanded="false" title="Mostrar u ocultar botones">☰</button>
+<button id="home" title="Volver al inicio">⌂ Inicio</button>
+<button id="toggleGallery">Fotos</button>
+<button id="videos" title="Abrir la lista de vídeos 360°">▶ Vídeos 360°</button>
+<button id="reset" disabled>Recentrar</button>
+<button id="flatMode" disabled title="Ver la foto plana y poder girarla">▭ Plano</button>
+<button id="rotateLeft" disabled title="Girar la panorámica a la izquierda">↶ Girar</button>
+<button id="rotateRight" disabled title="Girar la panorámica a la derecha">Girar ↷</button>
+<select id="effects" aria-label="Efectos" disabled>
+<option value="normal">Normal 360°</option><option value="tiny">Tiny Planet</option><option value="little">Little Planet invertido</option><option value="fisheye">Ojo de pez</option><option value="cinema">Cinemático</option><option value="bw">Blanco y negro</option><option value="warm">Cálido</option><option value="cool">Frío</option>
+</select>
+<button id="download" disabled>↓ Descargar</button>
+<button id="full" disabled>⛶</button>
+<button id="motion" disabled title="Mover la vista inclinando el móvil">🧭 Móvil</button>
+<button id="vr" disabled title="Modo Cardboard para móviles">📱 Cardboard</button>
+<button id="questVR" disabled title="Realidad virtual estereoscópica para Meta Quest 3">🥽 Quest 3 VR</button>
+</div>
 <section id="galleryPanel" aria-label="Galería de fotografías"><div class="galleryHeading"><div><h2>Mis fotografías 360°</h2><small>Fecha de captura · antiguas a nuevas</small></div><small id="photoCount"></small><button id="toggleThumbnails" type="button" aria-expanded="true" title="Ocultar miniaturas">Ocultar miniaturas</button></div><div id="photoChooser" class="photoChooser"><button id="photoPrev" type="button" aria-label="Fotografía anterior">←</button><button id="photoSelect" class="photoSelect" type="button"><img id="photoPreview" alt="Vista previa"><span id="photoName">Cargando fotografías…</span></button><button id="photoNext" type="button" aria-label="Fotografía siguiente">→</button></div><div id="photoThumbnails" aria-label="Seleccionar fotografía"></div><div class="photoSearch"><input id="photoSearchInput" type="search" placeholder="Buscar fotografía por nombre…" aria-label="Buscar fotografías por texto" autocomplete="off"><button id="photoSearchClear" type="button">Limpiar</button></div><div class="photoGalleryControls"><label for="photoPageSize">Fotos por página</label><select id="photoPageSize" aria-label="Cantidad de miniaturas por página"><option value="8" selected>8</option><option value="12">12</option><option value="20">20</option><option value="32">32</option></select></div><div id="photoPosition" class="photoPosition"></div></section><div id="status">Arrastra para girar la vista · Pellizca o usa la rueda para zoom · Usa ↶ ↷ para girar la foto</div><button id="vrExit" type="button">✕ Salir de VR</button>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
