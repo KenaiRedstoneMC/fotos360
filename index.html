@@ -715,22 +715,35 @@ async function loadImage(source,name){
   }
   if(requestToken!==imageLoadToken){bitmap.close?.();return;}
 
-  // Normalizar todas las fotografías a una textura equirectangular 2:1.
-  // Se conserva la imagen completa centrada y se rellenan los márgenes con
-  // una ampliación suavizada de la propia foto, evitando deformar la esfera.
+  // Detectar la proporción original y elegir el tratamiento adecuado.
+  // 2:1 (o muy cercano): panorama equirectangular 360°.
+  // Otros tamaños (4:3, 16:9, verticales, etc.): fotografía normal,
+  // completa y sin deformar, con un fondo ambiental suavizado.
+  const originalWidth=bitmap.width;
+  const originalHeight=bitmap.height;
+  const originalRatio=originalWidth/originalHeight;
+  const isEquirectangular=Math.abs(originalRatio-2)<=0.05;
+
   const panoCanvas=document.createElement('canvas');
   panoCanvas.width=4096;
   panoCanvas.height=2048;
   const panoCtx=panoCanvas.getContext('2d');
-  const coverScale=Math.max(panoCanvas.width/bitmap.width,panoCanvas.height/bitmap.height);
-  const coverW=bitmap.width*coverScale,coverH=bitmap.height*coverScale;
-  panoCtx.save();
-  panoCtx.filter='blur(34px) brightness(.72)';
-  panoCtx.drawImage(bitmap,(panoCanvas.width-coverW)/2,(panoCanvas.height-coverH)/2,coverW,coverH);
-  panoCtx.restore();
-  const fitScale=Math.min(panoCanvas.width/bitmap.width,panoCanvas.height/bitmap.height);
-  const fitW=bitmap.width*fitScale,fitH=bitmap.height*fitScale;
-  panoCtx.drawImage(bitmap,(panoCanvas.width-fitW)/2,(panoCanvas.height-fitH)/2,fitW,fitH);
+
+  if(isEquirectangular){
+   // Panorámica 2:1: ocupar toda la textura, sin bandas ni recortes.
+   panoCtx.drawImage(bitmap,0,0,panoCanvas.width,panoCanvas.height);
+  }else{
+   // Foto no panorámica: fondo ampliado y desenfocado + foto completa centrada.
+   const coverScale=Math.max(panoCanvas.width/originalWidth,panoCanvas.height/originalHeight);
+   const coverW=originalWidth*coverScale,coverH=originalHeight*coverScale;
+   panoCtx.save();
+   panoCtx.filter='blur(34px) brightness(.72)';
+   panoCtx.drawImage(bitmap,(panoCanvas.width-coverW)/2,(panoCanvas.height-coverH)/2,coverW,coverH);
+   panoCtx.restore();
+   const fitScale=Math.min(panoCanvas.width/originalWidth,panoCanvas.height/originalHeight);
+   const fitW=originalWidth*fitScale,fitH=originalHeight*fitScale;
+   panoCtx.drawImage(bitmap,(panoCanvas.width-fitW)/2,(panoCanvas.height-fitH)/2,fitW,fitH);
+  }
   bitmap.close?.();
 
   const loadedTexture=new THREE.CanvasTexture(panoCanvas);
@@ -750,7 +763,9 @@ async function loadImage(source,name){
   sphere=new THREE.Mesh(geometry,material);scene.add(sphere);
   controls.target.set(0,0,0);camera.position.set(0,0,.01);camera.fov=75;sphere.rotation.set(0,0,0);camera.updateProjectionMatrix();controls.update();
   loaded=true;welcome.classList.add('hidden');galleryPanel.classList.remove('visible');reset.disabled=false;document.getElementById('flatMode').disabled=false;rotateLeft.disabled=false;rotateRight.disabled=false;full.disabled=false;vrButton.disabled=false;questVRButton.disabled=false;motionButton.disabled=false;document.getElementById('effects').disabled=false;document.getElementById('download').disabled=false;document.getElementById('effects').value='normal';applyEffect('normal');
-  status.textContent='Fotografía 360° cargada';
+  status.textContent=isEquirectangular
+   ? 'Panorámica 360° · '+originalWidth+'×'+originalHeight+' · 2:1'
+   : 'Foto adaptada · '+originalWidth+'×'+originalHeight+' · '+originalRatio.toFixed(2)+':1';
  }catch(err){
   if(requestToken!==imageLoadToken)return;
   console.error('Fallo cargando imagen:',source,err);
