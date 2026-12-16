@@ -844,8 +844,8 @@ function makePlanet(inverted){
 document.getElementById('effects').addEventListener('change',e=>applyEffect(e.target.value));
 document.getElementById('download').addEventListener('click',()=>{
  if(!loaded||!currentFile)return;
- const mode=document.getElementById('effects').value;
- let sourceCanvas=tinyCanvas;
+ const mode=flatCanvas?'foto':document.getElementById('effects').value;
+ let sourceCanvas=flatCanvas||tinyCanvas;
  if(!sourceCanvas){
   renderer.render(scene,camera);
   sourceCanvas=renderer.domElement;
@@ -854,7 +854,7 @@ document.getElementById('download').addEventListener('click',()=>{
  output.width=sourceCanvas.width;output.height=sourceCanvas.height;
  const ctx=output.getContext('2d');
  ctx.fillStyle='#030711';ctx.fillRect(0,0,output.width,output.height);
- if(!tinyCanvas){
+ if(!flatCanvas&&!tinyCanvas){
   const filter=getComputedStyle(renderer.domElement).filter;
   ctx.filter=filter&&filter!=='none'?filter:'none';
  }
