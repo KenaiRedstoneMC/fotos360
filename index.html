@@ -463,7 +463,8 @@ function init(){
  window.addEventListener('resize',resize);
  window.addEventListener('orientationchange',()=>{setTimeout(resize,180);setTimeout(resize,650);});
  window.visualViewport?.addEventListener('resize',resize);
- // El renderizado comienza al abrir una fotografía; la portada no consume GPU.\n } catch(error) { console.error(error); status.textContent='Error al iniciar el visor 3D: '+(error.message||error); }
+ // El renderizado comienza al abrir una fotografía; la portada no consume GPU.
+ } catch(error) { console.error(error); status.textContent='Error al iniciar el visor 3D: '+(error.message||error); }
 }
 function resize(){
  if(!camera||!renderer)return;
