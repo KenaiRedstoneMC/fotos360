@@ -355,6 +355,7 @@ button:hover,select:hover,.videoLink:hover{
 .photoThumb.active{border:2px solid #00e5ff; background:#103044}
 .photoThumb:focus-visible{outline:2px solid #00e5ff;outline-offset:2px}
 @media(max-width:600px){#photoThumbnails{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.photoThumb img{height:76px}.photoThumb span{font-size:.65rem}}
+.videoNavButton{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 15px;border:1px solid #ffffff1c;border-radius:16px;background:rgba(255,255,255,.075);color:#f5f5fa;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap;backdrop-filter:blur(16px);transition:background .18s,border-color .18s,transform .18s}.videoNavButton:hover{background:rgba(174,177,255,.2);border-color:#b7baff;color:#fff;transform:translateY(-2px)}@media(max-width:600px){.videoNavButton{padding:8px 9px;font-size:.7rem}}
 </style>
 
 </head>
@@ -366,7 +367,7 @@ button:hover,select:hover,.videoLink:hover{
 <button id="controlsToggle" type="button" aria-label="Mostrar controles" aria-expanded="false" title="Mostrar controles">☰</button>
 <button id="home" title="Volver al inicio">⌂ Inicio</button>
 <button id="toggleGallery">Fotos</button>
-<button id="videos" title="Abrir la lista de vídeos 360°">▶ Vídeos 360°</button>
+<a id="videos" class="videoNavButton" href="https://www.youtube.com/playlist?list=PLSdpbsob1cec" target="_blank" rel="noopener noreferrer" title="Abrir la lista de vídeos 360°">▶ Vídeos 360°</a>
 <button id="reset" disabled>Recentrar</button>
 <button id="flatMode" disabled title="Ver la foto plana y poder girarla">▭ Plano</button>
 <button id="rotateLeft" disabled title="Girar la panorámica a la izquierda">↶ Girar</button>
@@ -515,7 +516,7 @@ function showGallery(){welcome.classList.add('hidden');pauseRendering();if(windo
 function showHome(){galleryPanel.classList.remove('visible');welcome.classList.remove('hidden');if(loaded&&!flatCanvas)animate()}
 document.getElementById('choose').addEventListener('click',showGallery);
 document.getElementById('home').addEventListener('click',showHome);
-document.getElementById('videos').addEventListener('click',()=>window.open('https://www.youtube.com/playlist?list=PLSdpbsob1cec','_blank','noopener,noreferrer'));
+
 rotateLeft.addEventListener('click',()=>rotatePanorama(-Math.PI/2));
 rotateRight.addEventListener('click',()=>rotatePanorama(Math.PI/2));
 function rotatePanorama(angle){
