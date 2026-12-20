@@ -246,7 +246,7 @@ body.vr-mode #stage canvas{width:100vw;height:100dvh}/* Galería móvil: mantene
 #controlsToggle{display:none}
 @media(max-width:700px){
  .actions{position:fixed;top:max(8px,env(safe-area-inset-top));right:8px;left:auto;bottom:auto;transform:none;z-index:45;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:calc(100vw - 16px);width:auto}
- #controlsToggle{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-width:36px;padding:0;font-size:17px;border-radius:50%}
+ #controlsToggle{display:inline-flex!important;align-items:center;justify-content:center;width:36px;height:36px;min-width:36px;padding:0;font-size:17px;border-radius:50%}
  .actions.mobile-collapsed>:not(#controlsToggle){display:none!important}
  .actions:not(.mobile-collapsed){max-height:42vh;overflow-y:auto;padding:5px;background:rgba(20,22,32,.94);border:1px solid #ffffff25;border-radius:14px}
  .actions:not(.mobile-collapsed)>button:not(#controlsToggle),.actions:not(.mobile-collapsed)>select{font-size:.68rem;padding:7px 9px}
@@ -260,7 +260,7 @@ body.xr-mode,body.xr-mode #stage,body.xr-mode canvas{width:100%;height:100%;over
 #questVR:disabled{opacity:.35}
 
 /* Menú plegable en todos los dispositivos: mantener despejada la foto */
-#controlsToggle{display:inline-flex!important;align-items:center;justify-content:center;width:38px;height:38px;min-width:38px;padding:0;font-size:18px;border-radius:50%;flex:0 0 38px}
+#controlsToggle{display:none!important;align-items:center;justify-content:center;width:38px;height:38px;min-width:38px;padding:0;font-size:18px;border-radius:50%;flex:0 0 38px}
 .actions.mobile-collapsed{
  position:fixed!important;z-index:60!important;
  top:max(10px,env(safe-area-inset-top))!important;right:10px!important;
@@ -272,6 +272,7 @@ body.xr-mode,body.xr-mode #stage,body.xr-mode canvas{width:100%;height:100%;over
 .actions.mobile-collapsed>:not(#controlsToggle){display:none!important}
 .actions:not(.mobile-collapsed){z-index:60!important;max-height:min(42vh,300px);overflow-y:auto}
 @media(min-width:701px){
+ #controlsToggle{display:none!important}
  .actions:not(.mobile-collapsed){left:50%!important;right:auto!important;bottom:14px!important;top:auto!important;transform:translateX(-50%)!important}
 }
 
@@ -525,10 +526,18 @@ function rotatePanorama(angle){
  status.textContent=angle<0?'Panorámica girada 90° a la izquierda':'Panorámica girada 90° a la derecha';
 }
 document.getElementById('reset').addEventListener('click',()=>{
- if(controls){controls.reset();camera.position.set(0,0,.01);controls.target.set(0,0,0);camera.fov=75;camera.updateProjectionMatrix();controls.update()}
+ // Recentrar debe restaurar también la vista 360° tras usar Plano o Tiny Planet.
+ if(flatCanvas){flatCanvas.remove();flatCanvas=null;}
+ if(tinyCanvas){tinyCanvas.remove();tinyCanvas=null;}
+ if(renderer?.domElement)renderer.domElement.style.display='block';
+ if(controls){controls.enabled=true;controls.reset();camera.position.set(0,0,.01);controls.target.set(0,0,0);camera.up.set(0,1,0);camera.fov=75;camera.updateProjectionMatrix();controls.update();}
  if(sphere)sphere.rotation.set(0,0,0);
- flatScale=1;flatRotation=0;updateFlatTransform();
- planetScale=1;planetRotation=0;updatePlanetTransform();
+ flatScale=1;flatRotation=0;planetScale=1;planetRotation=0;flatDrag=null;planetDrag=null;
+ document.getElementById('flatMode').textContent='▭ Plano';
+ document.getElementById('effects').value='normal';
+ renderer?.domElement && (renderer.domElement.style.filter='none');
+ status.textContent='Vista 360° centrada';
+ if(loaded)animate();
 });
 full.addEventListener('click',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()});
 let sensorActive=false,motionMode=false,mouseYaw=0,mousePitch=0,dragPointer=null,lastPointerX=0,lastPointerY=0;
