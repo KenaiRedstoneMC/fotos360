@@ -511,7 +511,7 @@ let renderLoopActive=false;
 function animate(){if(!renderer||renderLoopActive)return;renderLoopActive=true;let lastFrame=0;renderer.setAnimationLoop((time)=>{if(document.hidden&&!xrMode)return;if(!xrMode&&time-lastFrame<33)return;lastFrame=time;if(controls&&controls.enabled)controls.update();if(loaded||xrMode)drawFrame();});}
 function pauseRendering(){if(renderer&&renderLoopActive&&!xrMode){renderer.setAnimationLoop(null);renderLoopActive=false;}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseRendering();else if(loaded&&!xrMode)animate();});
-function showGallery(){welcome.classList.add('hidden');galleryPanel.classList.remove('visible');pauseRendering();if(window.openFirstStored360?.())return;galleryPanel.classList.add('visible')}
+function showGallery(){welcome.classList.add('hidden');pauseRendering();if(window.openFirstStored360?.())return;window.openFirstWhenReady=true;galleryPanel.classList.add('visible')}
 function showHome(){galleryPanel.classList.remove('visible');welcome.classList.remove('hidden');if(loaded&&!flatCanvas)animate()}
 document.getElementById('choose').addEventListener('click',showGallery);
 document.getElementById('home').addEventListener('click',showHome);
@@ -1000,7 +1000,7 @@ function showPhoto(){
   if(navPrev)navPrev.disabled=index===0;
   if(navNext)navNext.disabled=index===filteredFiles.length-1;
  }
- window.openFirstStored360=()=>{if(!filteredFiles.length)return false;index=0;showPhoto();panel.classList.remove('visible');document.getElementById('welcome')?.classList.add('hidden');window.loadStored360?.(filteredFiles[0]);return true;};
+ window.openFirstStored360=()=>{if(!filteredFiles.length||typeof window.loadStored360!=='function')return false;index=0;showPhoto();panel.classList.remove('visible');document.getElementById('welcome')?.classList.add('hidden');window.loadStored360(filteredFiles[0]);return true;};
  window.stepStored360=(delta)=>{const target=index+delta;if(target<0||target>=filteredFiles.length)return;index=target;showPhoto();window.loadStored360?.(filteredFiles[index]);};
  prev.addEventListener('click',()=>{if(index>0){index--;showPhoto();}});
  next.addEventListener('click',()=>{if(index<filteredFiles.length-1){index++;showPhoto();}});
@@ -1025,7 +1025,7 @@ function showPhoto(){
   if(!files.length){name.textContent='Todavía no hay fotografías.';position.textContent='';prev.disabled=next.disabled=true;return;}
   filteredFiles=files.slice();
   showPhoto();
-  status.textContent='';status.style.display='none';window.openFirstStored360?.();
+  status.textContent='';status.style.display='none';if(window.openFirstWhenReady){window.openFirstWhenReady=false;window.openFirstStored360?.();}
  }catch(error){
   console.error(error);name.textContent='No se pudo cargar la galería';position.textContent=error.message;
   status.textContent='Error en la galería: '+error.message;
