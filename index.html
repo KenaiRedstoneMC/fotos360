@@ -514,7 +514,7 @@ function pauseRendering(){if(renderer&&renderLoopActive&&!xrMode){renderer.setAn
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseRendering();else if(loaded&&!xrMode)animate();});
 function showGallery(){welcome.classList.add('hidden');pauseRendering();if(window.openFirstStored360?.())return;window.openFirstWhenReady=true;galleryPanel.classList.add('visible')}
 function showHome(){galleryPanel.classList.remove('visible');welcome.classList.remove('hidden');if(loaded&&!flatCanvas)animate()}
-document.getElementById('choose').addEventListener('click',showGallery);
+// El botón Ver fotografías se gestiona desde el script de galería para no depender de la carga del módulo 3D.
 document.getElementById('home').addEventListener('click',showHome);
 
 rotateLeft.addEventListener('click',()=>rotatePanorama(-Math.PI/2));
@@ -927,6 +927,18 @@ init();
  const next=document.getElementById('photoNext');
  const select=document.getElementById('photoSelect');
  let files=[],filteredFiles=[],index=0,pageSize=12,thumbnailsVisible=true;
+ const welcomeScreen=document.getElementById('welcome');
+ document.getElementById('choose')?.addEventListener('click',()=>{
+  welcomeScreen?.classList.add('hidden');
+  panel.classList.add('visible');
+  if(typeof window.loadStored360==='function'&&filteredFiles.length){
+   window.openFirstStored360?.();
+  }else{
+   window.openFirstWhenReady=true;
+   name.textContent='Cargando fotografías…';
+   position.textContent='Espera un momento mientras se prepara el visor.';
+  }
+ });
  window.syncGallerySelection=(file)=>{
   const matchingIndex=filteredFiles.findIndex(item=>item===file||String(item).split(/[\\/]/).pop()===String(file).split(/[\\/]/).pop());
   const grid=document.getElementById('photoThumbnails');
@@ -949,7 +961,7 @@ init();
  }
  document.getElementById('toggleGallery').addEventListener('click',()=>{
   if(panel.classList.contains('visible')){panel.classList.remove('visible');window.resume360Rendering?.();}
-  else{document.getElementById('welcome')?.classList.add('hidden');panel.classList.add('visible');window.pause360Rendering?.();}
+  else{welcomeScreen?.classList.add('hidden');panel.classList.add('visible');window.pause360Rendering?.();}
  });
  const thumbnailsToggle=document.getElementById('toggleThumbnails');
  thumbnailsToggle?.addEventListener('click',()=>{
