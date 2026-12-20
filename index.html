@@ -182,8 +182,8 @@ body.vr-mode #vrExit{display:block}
 
 
 
-/* Ocultar mensajes emergentes que permanecían sobre la fotografía */
-#status{display:none!important}
+/* Mantener visibles los mensajes de estado. */
+#status{display:block}
 
 /* Recorte Cardboard: dos ventanas panorámicas, solo en móviles */
 body.vr-mode #stage::after{content:none}
@@ -361,7 +361,8 @@ button:hover,select:hover,.videoLink:hover{
 <div id="stage"></div><div id="photoNav" class="photo-nav" aria-label="Cambiar fotografía"><button id="photoNavPrev" type="button" aria-label="Fotografía anterior" title="Fotografía anterior">‹</button><button id="photoNavNext" type="button" aria-label="Fotografía siguiente" title="Fotografía siguiente">›</button></div>
 <div id="welcome"><div class="content"><div class="logo">KENAI<span>360</span></div><p>Explora tus fotografías 360° de GoPro MAX en una esfera 3D interactiva.</p><button id="choose">Ver fotografías</button><br><a class="videoLink" href="./carpetas/">📁 Carpetas</a><br><a class="videoLink" href="https://www.youtube.com/playlist?list=PLSdpbsob1cec" target="_blank" rel="noopener noreferrer">▶ Ver vídeos 360° en YouTube</a></div></div>
 <div class="top"><div class="brand">KENAI_<span>360 PLAYER</span></div></div>
-<div class="actions">
+<div class="actions mobile-collapsed">
+<button id="controlsToggle" type="button" aria-label="Mostrar controles" aria-expanded="false" title="Mostrar controles">☰</button>
 <button id="home" title="Volver al inicio">⌂ Inicio</button>
 <button id="toggleGallery">Fotos</button>
 <button id="videos" title="Abrir la lista de vídeos 360°">▶ Vídeos 360°</button>
@@ -533,6 +534,7 @@ document.getElementById('reset').addEventListener('click',()=>{
 full.addEventListener('click',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()});
 let sensorActive=false,motionMode=false,mouseYaw=0,mousePitch=0,dragPointer=null,lastPointerX=0,lastPointerY=0;
 const motionButton=document.getElementById('motion');
+document.getElementById('controlsToggle')?.addEventListener('click',()=>{const bar=document.querySelector('.actions');const collapsed=bar.classList.toggle('mobile-collapsed');const toggle=document.getElementById('controlsToggle');toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Mostrar controles':'Ocultar controles');toggle.title=collapsed?'Mostrar controles':'Ocultar controles';toggle.textContent=collapsed?'☰':'✕';});
 async function toggleMotionMode(){
  if(vrMode)return;
  if(motionMode){
@@ -765,7 +767,7 @@ async function loadImage(source,name){
    photoCanvas.getContext('2d').drawImage(bitmap,0,0,originalWidth,originalHeight);
    bitmap.close?.();bitmap=null;photoCanvas.id='flatPreview';
    photoCanvas.style.cssText='position:fixed;z-index:20;left:50%;top:50%;width:min(96vw,180vh);height:auto;max-height:86vh;object-fit:contain;background:#080d16;transform-origin:center center;touch-action:none;cursor:grab;user-select:none';
-   document.body.appendChild(photoCanvas);flatCanvas=photoCanvas;loaded=true;
+   document.body.appendChild(photoCanvas);flatCanvas=photoCanvas;attachFlatInteractions(photoCanvas);renderer.domElement.style.display='none';loaded=true;
    welcome.classList.add('hidden');galleryPanel.classList.remove('visible');
    reset.disabled=false;document.getElementById('flatMode').disabled=true;rotateLeft.disabled=false;rotateRight.disabled=false;full.disabled=false;
    vrButton.disabled=true;questVRButton.disabled=true;motionButton.disabled=true;document.getElementById('effects').disabled=true;document.getElementById('download').disabled=false;
@@ -781,15 +783,21 @@ async function loadImage(source,name){
 }
 let planetScale=1,planetRotation=0,planetDrag=null,planetLastX=0,planetLastY=0;
 function updateFlatTransform(){if(flatCanvas)flatCanvas.style.transform='translate(-50%,-50%) scale('+flatScale+') rotate('+flatRotation+'deg)';}
+function attachFlatInteractions(canvas){
+ canvas.style.touchAction='none';
+ canvas.addEventListener('pointerdown',e=>{flatDrag=e.pointerId;flatLastX=e.clientX;canvas.setPointerCapture?.(e.pointerId);canvas.style.cursor='grabbing';});
+ canvas.addEventListener('pointermove',e=>{if(flatDrag!==e.pointerId)return;flatRotation+=(e.clientX-flatLastX)*.45;flatLastX=e.clientX;updateFlatTransform();});
+ const end=e=>{if(flatDrag===e.pointerId)flatDrag=null;canvas.style.cursor='grab';};
+ canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);
+ canvas.addEventListener('wheel',e=>{e.preventDefault();flatScale=THREE.MathUtils.clamp(flatScale*Math.exp(-e.deltaY*.0015),.2,10);updateFlatTransform();},{passive:false});
+}
 function toggleFlatMode(){
  if(!loaded||!texture?.image)return;
  if(flatCanvas){flatCanvas.remove();flatCanvas=null;renderer.domElement.style.display='block';document.getElementById('flatMode').textContent='▭ Plano';status.textContent='Vista 360° restaurada';return;}
  if(tinyCanvas){tinyCanvas.remove();tinyCanvas=null;}
  const c=document.createElement('canvas');c.width=texture.image.width;c.height=texture.image.height;c.getContext('2d').drawImage(texture.image,0,0);
  c.id='flatPreview';c.style.cssText='position:fixed;z-index:20;left:50%;top:50%;width:min(96vw,180vh);height:auto;max-height:86vh;object-fit:contain;transform-origin:center center;touch-action:none;cursor:grab;user-select:none;filter:'+renderer.domElement.style.filter;
- c.addEventListener('pointerdown',e=>{flatDrag=e.pointerId;flatLastX=e.clientX;c.setPointerCapture?.(e.pointerId);c.style.cursor='grabbing';});
- c.addEventListener('pointermove',e=>{if(flatDrag!==e.pointerId)return;flatRotation+=(e.clientX-flatLastX)*.45;flatLastX=e.clientX;updateFlatTransform();});
- const end=e=>{if(flatDrag===e.pointerId)flatDrag=null;c.style.cursor='grab';};c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+ attachFlatInteractions(c);
  document.body.appendChild(c);flatCanvas=c;flatScale=1;flatRotation=0;renderer.domElement.style.display='none';updateFlatTransform();
  document.getElementById('flatMode').textContent='🌐 360°';status.textContent='Modo plano · arrastra para girar · rueda para zoom · ↶ ↷ para rotar 90°';
 }
@@ -862,7 +870,7 @@ document.getElementById('download').addEventListener('click',()=>{
  }
  ctx.drawImage(sourceCanvas,0,0,output.width,output.height);
  const a=document.createElement('a');
- const base=currentFile.replace(/\\.(jpe?g|png|webp|avif)$/i,'');
+ const base=currentFile.replace(/\.(jpe?g|png|webp|avif)$/i,'');
  a.download=base+'_'+mode+'_KENAI360.png';
  a.href=output.toDataURL('image/png');
  document.body.appendChild(a);a.click();a.remove();
@@ -871,7 +879,7 @@ document.getElementById('download').addEventListener('click',()=>{
 
 window.pause360Rendering=pauseRendering;window.resume360Rendering=()=>{if(loaded&&!flatCanvas)animate()};
 window.loadStored360=(file)=>{
- const cleanName=String(file).split('/').pop().split('\\\\').pop();
+ const cleanName=String(file).split(/[\\/]/).pop();
  window.syncGallerySelection?.(cleanName);
  loadImage('./fotos/'+String(file).split('/').map(part=>encodeURIComponent(part)).join('/'),cleanName);
 };
@@ -907,7 +915,7 @@ init();
  };
  let previewRequest=0,previewObjectUrl=null;
  function refreshPreview(file){
-  const url='./fotos/'+encodeURIComponent(file);
+  const url='./fotos/'+String(file).split('/').map(part=>encodeURIComponent(part)).join('/');
   preview.loading='eager';
   preview.decoding='async';
   preview.src=url;
@@ -948,7 +956,7 @@ init();
   next.setAttribute('aria-label','Página siguiente');next.addEventListener('click',()=>renderPhotoThumbnails(list,Math.min(list.length-1,(page+1)*pageSize),onPick));
   const info=document.createElement('span');info.className='photoGalleryPage';info.textContent=(page+1)+' / '+pages;grid.append(previous,items,next,info);
   items.querySelectorAll('img[data-file]').forEach(img=>{
-   img.src='./fotos/'+encodeURIComponent(img.dataset.file);
+   img.src='./fotos/'+String(img.dataset.file).split('/').map(part=>encodeURIComponent(part)).join('/');
   });
  }
 function showPhoto(){
