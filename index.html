@@ -326,7 +326,6 @@ body.vr-mode .actions,body.xr-mode .actions{display:none!important}
 *,*::before,*::after{
   text-shadow:none!important;
   box-shadow:none!important;
-  filter:none!important;
   backdrop-filter:none!important;
   -webkit-backdrop-filter:none!important;
   animation:none!important;
@@ -361,7 +360,7 @@ button:hover,select:hover,.videoLink:hover{
 <div id="stage"></div><div id="photoNav" class="photo-nav" aria-label="Cambiar fotografía"><button id="photoNavPrev" type="button" aria-label="Fotografía anterior" title="Fotografía anterior">‹</button><button id="photoNavNext" type="button" aria-label="Fotografía siguiente" title="Fotografía siguiente">›</button></div>
 <div id="welcome"><div class="content"><div class="logo">KENAI<span>360</span></div><p>Explora tus fotografías 360° de GoPro MAX en una esfera 3D interactiva.</p><button id="choose">Ver fotografías</button><br><a class="videoLink" href="./carpetas/">📁 Carpetas</a><br><a class="videoLink" href="https://www.youtube.com/playlist?list=PLSdpbsob1cec" target="_blank" rel="noopener noreferrer">▶ Ver vídeos 360° en YouTube</a></div></div>
 <div class="top"><div class="brand">KENAI_<span>360 PLAYER</span></div></div>
-<div class="actions mobile-collapsed">
+<div class="actions">
 <button id="controlsToggle" type="button" aria-label="Mostrar controles" aria-expanded="false" title="Mostrar controles">☰</button>
 <button id="home" title="Volver al inicio">⌂ Inicio</button>
 <button id="toggleGallery">Fotos</button>
@@ -534,6 +533,8 @@ document.getElementById('reset').addEventListener('click',()=>{
 full.addEventListener('click',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()});
 let sensorActive=false,motionMode=false,mouseYaw=0,mousePitch=0,dragPointer=null,lastPointerX=0,lastPointerY=0;
 const motionButton=document.getElementById('motion');
+const controlsBar=document.querySelector('.actions');
+if(window.matchMedia('(max-width: 700px)').matches){controlsBar.classList.add('mobile-collapsed');}
 document.getElementById('controlsToggle')?.addEventListener('click',()=>{const bar=document.querySelector('.actions');const collapsed=bar.classList.toggle('mobile-collapsed');const toggle=document.getElementById('controlsToggle');toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Mostrar controles':'Ocultar controles');toggle.title=collapsed?'Mostrar controles':'Ocultar controles';toggle.textContent=collapsed?'☰':'✕';});
 async function toggleMotionMode(){
  if(vrMode)return;
@@ -790,6 +791,11 @@ function attachFlatInteractions(canvas){
  const end=e=>{if(flatDrag===e.pointerId)flatDrag=null;canvas.style.cursor='grab';};
  canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);
  canvas.addEventListener('wheel',e=>{e.preventDefault();flatScale=THREE.MathUtils.clamp(flatScale*Math.exp(-e.deltaY*.0015),.2,10);updateFlatTransform();},{passive:false});
+ let pinchStart=0;
+ const distance=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+ canvas.addEventListener('touchstart',e=>{if(e.touches.length===2)pinchStart=distance(e.touches);},{passive:true});
+ canvas.addEventListener('touchmove',e=>{if(e.touches.length!==2||!pinchStart)return;e.preventDefault();const d=distance(e.touches);if(d>0){flatScale=THREE.MathUtils.clamp(flatScale*d/pinchStart,.2,10);updateFlatTransform();}pinchStart=d;},{passive:false});
+ const clearPinch=()=>{pinchStart=0;};canvas.addEventListener('touchend',clearPinch,{passive:true});canvas.addEventListener('touchcancel',clearPinch,{passive:true});
 }
 function toggleFlatMode(){
  if(!loaded||!texture?.image)return;
