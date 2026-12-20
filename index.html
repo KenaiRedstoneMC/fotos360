@@ -748,7 +748,18 @@ async function loadImage(source,name){
  flatScale=1;flatRotation=0;planetScale=1;planetRotation=0;currentFile=name;
  const requestToken=++imageLoadToken;
  status.textContent='Cargando fotografía…';
- if(!renderer||!scene||!camera){status.textContent='El visor 3D no se ha iniciado. Recarga la página.';return;}
+ if(!renderer||!scene||!camera){
+  const fallback=document.createElement('img');
+  fallback.id='flatPreview';
+  fallback.alt='Fotografía '+name;
+  fallback.src=source;
+  fallback.style.cssText='position:fixed;z-index:20;left:50%;top:50%;transform:translate(-50%,-50%);width:auto;height:auto;max-width:96vw;max-height:86vh;object-fit:contain;background:#080d16';
+  fallback.onerror=()=>{status.textContent='No se pudo cargar la fotografía: '+name+' (comprueba la conexión o el archivo).';};
+  document.body.appendChild(fallback);flatCanvas=fallback;loaded=true;currentFile=name;
+  welcome.classList.add('hidden');galleryPanel.classList.remove('visible');
+  status.textContent='Visor 3D no disponible: mostrando fotografía en modo compatible.';
+  return;
+ }
  let bitmap=null;
  try{
   const response=await fetch(source,{cache:'force-cache'});
@@ -798,7 +809,12 @@ async function loadImage(source,name){
  }catch(err){
   bitmap?.close?.();if(requestToken!==imageLoadToken)return;
   console.error('Fallo cargando imagen:',source,err);
-  status.textContent='No se pudo cargar '+name+'. Comprueba que el archivo existe y que hay conexión.';
+  const fallback=document.createElement('img');
+  fallback.id='flatPreview';fallback.alt='Fotografía '+name;
+  fallback.style.cssText='position:fixed;z-index:20;left:50%;top:50%;transform:translate(-50%,-50%);width:auto;height:auto;max-width:96vw;max-height:86vh;object-fit:contain;background:#080d16';
+  fallback.onload=()=>{flatCanvas=fallback;loaded=true;currentFile=name;welcome.classList.add('hidden');galleryPanel.classList.remove('visible');status.textContent='Fotografía abierta en modo compatible · '+name;};
+  fallback.onerror=()=>{status.textContent='No se pudo cargar '+name+'. Comprueba que el archivo existe y que hay conexión.';};
+  fallback.src=source;document.body.appendChild(fallback);
  }
 }
 let planetScale=1,planetRotation=0,planetDrag=null,planetLastX=0,planetLastY=0;
