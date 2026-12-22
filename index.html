@@ -23,6 +23,7 @@ p{color:#c0c9c0;line-height:1.6;margin:0 0 22px}#choose{background:#a4f43b;color
 .videoLink:hover{color:#00f0c8;border-color:#00f0c8;transform:translateY(-2px);box-shadow:0 0 22px #00d9ff40}
 #galleryPanel{position:fixed;z-index:7;inset:76px 18px 58px;overflow:auto;padding:20px;background:#0a100deF;border:1px solid #ffffff24;border-radius:18px;backdrop-filter:blur(16px);display:none}#galleryPanel.visible{display:block}.galleryHeading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.galleryHeading h2{font-size:1.15rem;margin:0}.galleryHeading small{color:#aeb9ae}#photoChooser{display:flex;align-items:center;justify-content:center;gap:14px;min-height: min(58vh,520px)}#photoChooser>button:not(.photoSelect){flex:0 0 54px;width:54px;height:54px;border-radius:50%;font-size:1.7rem}#photoSelect{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(68vw,620px);padding:12px;border:1px solid #00e5ff66;border-radius:16px;background:#071522;color:#fff;cursor:pointer}#photoPreview{display:block;width:100%;height:min(48vh,390px);object-fit:contain;background:#030711;border-radius:10px}#photoName{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.9rem}#photoPosition{text-align:center;color:#aeb9c9;margin-top:8px;font-size:.85rem}.photoSearch{display:flex;justify-content:center;gap:8px;max-width:560px;margin:14px auto 0}.photoSearch input{min-width:0;flex:1;padding:11px 14px;border:1px solid #00e5ff66;border-radius:10px;background:#071522;color:#fff;font:inherit}.photoSearch button{padding:10px 14px;border:1px solid #ffffff35;border-radius:10px;background:#102332;color:#fff;cursor:pointer}.photoSearch input:focus{outline:2px solid #00e5ff88;outline-offset:2px}.emptyGallery{color:#c0c9c0;text-align:center;padding:24px;font-size:.9rem}@media(max-width:600px){#photoChooser{gap:5px;min-height:52vh}#photoChooser>button:not(.photoSelect){flex-basis:42px;width:42px;height:42px;font-size:1.3rem}#photoSelect{width:calc(100% - 94px);padding:7px}#photoPreview{height:38vh}}#status{position:fixed;z-index:5;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);max-width:calc(100% - 28px);padding:8px 14px;border-radius:999px;background:#0009;color:#e1e9df;font-size:.8rem;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 .hidden{display:none!important}
+#status{display:none!important}
 
 @media(max-width:600px){.top{padding-left:10px;padding-right:10px}.brand{font-size:.68rem}.actions{gap:4px}button{padding:8px 9px;font-size:.7rem}#status{font-size:.68rem}#galleryPanel{inset:64px 8px 48px;padding:13px}#galleryGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.photoCard img{height:112px}.photoCard span{font-size:.72rem;padding:8px}}
 
@@ -182,8 +183,8 @@ body.vr-mode #vrExit{display:block}
 
 
 
-/* Ocultar mensajes emergentes que permanecían sobre la fotografía */
-#status{display:none!important}
+/* Mantener visibles los mensajes de estado. */
+#status{display:block}
 
 /* Recorte Cardboard: dos ventanas panorámicas, solo en móviles */
 body.vr-mode #stage::after{content:none}
@@ -246,7 +247,7 @@ body.vr-mode #stage canvas{width:100vw;height:100dvh}/* Galería móvil: mantene
 #controlsToggle{display:none}
 @media(max-width:700px){
  .actions{position:fixed;top:max(8px,env(safe-area-inset-top));right:8px;left:auto;bottom:auto;transform:none;z-index:45;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:calc(100vw - 16px);width:auto}
- #controlsToggle{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-width:36px;padding:0;font-size:17px;border-radius:50%}
+ #controlsToggle{display:inline-flex!important;align-items:center;justify-content:center;width:36px;height:36px;min-width:36px;padding:0;font-size:17px;border-radius:50%}
  .actions.mobile-collapsed>:not(#controlsToggle){display:none!important}
  .actions:not(.mobile-collapsed){max-height:42vh;overflow-y:auto;padding:5px;background:rgba(20,22,32,.94);border:1px solid #ffffff25;border-radius:14px}
  .actions:not(.mobile-collapsed)>button:not(#controlsToggle),.actions:not(.mobile-collapsed)>select{font-size:.68rem;padding:7px 9px}
@@ -260,7 +261,7 @@ body.xr-mode,body.xr-mode #stage,body.xr-mode canvas{width:100%;height:100%;over
 #questVR:disabled{opacity:.35}
 
 /* Menú plegable en todos los dispositivos: mantener despejada la foto */
-#controlsToggle{display:inline-flex!important;align-items:center;justify-content:center;width:38px;height:38px;min-width:38px;padding:0;font-size:18px;border-radius:50%;flex:0 0 38px}
+#controlsToggle{display:none!important;align-items:center;justify-content:center;width:38px;height:38px;min-width:38px;padding:0;font-size:18px;border-radius:50%;flex:0 0 38px}
 .actions.mobile-collapsed{
  position:fixed!important;z-index:60!important;
  top:max(10px,env(safe-area-inset-top))!important;right:10px!important;
@@ -272,6 +273,7 @@ body.xr-mode,body.xr-mode #stage,body.xr-mode canvas{width:100%;height:100%;over
 .actions.mobile-collapsed>:not(#controlsToggle){display:none!important}
 .actions:not(.mobile-collapsed){z-index:60!important;max-height:min(42vh,300px);overflow-y:auto}
 @media(min-width:701px){
+ #controlsToggle{display:none!important}
  .actions:not(.mobile-collapsed){left:50%!important;right:auto!important;bottom:14px!important;top:auto!important;transform:translateX(-50%)!important}
 }
 
@@ -326,7 +328,6 @@ body.vr-mode .actions,body.xr-mode .actions{display:none!important}
 *,*::before,*::after{
   text-shadow:none!important;
   box-shadow:none!important;
-  filter:none!important;
   backdrop-filter:none!important;
   -webkit-backdrop-filter:none!important;
   animation:none!important;
@@ -354,6 +355,7 @@ button:hover,select:hover,.videoLink:hover{
 .photoThumb.active{border:2px solid #00e5ff; background:#103044}
 .photoThumb:focus-visible{outline:2px solid #00e5ff;outline-offset:2px}
 @media(max-width:600px){#photoThumbnails{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.photoThumb img{height:76px}.photoThumb span{font-size:.65rem}}
+.videoNavButton{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 15px;border:1px solid #ffffff1c;border-radius:16px;background:rgba(255,255,255,.075);color:#f5f5fa;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap;backdrop-filter:blur(16px);transition:background .18s,border-color .18s,transform .18s}.videoNavButton:hover{background:rgba(174,177,255,.2);border-color:#b7baff;color:#fff;transform:translateY(-2px)}@media(max-width:600px){.videoNavButton{padding:8px 9px;font-size:.7rem}}
 </style>
 
 </head>
@@ -362,9 +364,10 @@ button:hover,select:hover,.videoLink:hover{
 <div id="welcome"><div class="content"><div class="logo">KENAI<span>360</span></div><p>Explora tus fotografías 360° de GoPro MAX en una esfera 3D interactiva.</p><button id="choose">Ver fotografías</button><br><a class="videoLink" href="./carpetas/">📁 Carpetas</a><br><a class="videoLink" href="https://www.youtube.com/playlist?list=PLSdpbsob1cec" target="_blank" rel="noopener noreferrer">▶ Ver vídeos 360° en YouTube</a></div></div>
 <div class="top"><div class="brand">KENAI_<span>360 PLAYER</span></div></div>
 <div class="actions">
+<button id="controlsToggle" type="button" aria-label="Mostrar controles" aria-expanded="false" title="Mostrar controles">☰</button>
 <button id="home" title="Volver al inicio">⌂ Inicio</button>
 <button id="toggleGallery">Fotos</button>
-<button id="videos" title="Abrir la lista de vídeos 360°">▶ Vídeos 360°</button>
+<a id="videos" class="videoNavButton" href="https://www.youtube.com/playlist?list=PLSdpbsob1cec" target="_blank" rel="noopener noreferrer" title="Abrir la lista de vídeos 360°">▶ Vídeos 360°</a>
 <button id="reset" disabled>Recentrar</button>
 <button id="flatMode" disabled title="Ver la foto plana y poder girarla">▭ Plano</button>
 <button id="rotateLeft" disabled title="Girar la panorámica a la izquierda">↶ Girar</button>
@@ -460,7 +463,8 @@ function init(){
  window.addEventListener('resize',resize);
  window.addEventListener('orientationchange',()=>{setTimeout(resize,180);setTimeout(resize,650);});
  window.visualViewport?.addEventListener('resize',resize);
- // El renderizado comienza al abrir una fotografía; la portada no consume GPU.\n } catch(error) { console.error(error); status.textContent='Error al iniciar el visor 3D: '+(error.message||error); }
+ // El renderizado comienza al abrir una fotografía; la portada no consume GPU.
+ } catch(error) { console.error(error); status.textContent='Error al iniciar el visor 3D: '+(error.message||error); }
 }
 function resize(){
  if(!camera||!renderer)return;
@@ -509,11 +513,11 @@ let renderLoopActive=false;
 function animate(){if(!renderer||renderLoopActive)return;renderLoopActive=true;let lastFrame=0;renderer.setAnimationLoop((time)=>{if(document.hidden&&!xrMode)return;if(!xrMode&&time-lastFrame<33)return;lastFrame=time;if(controls&&controls.enabled)controls.update();if(loaded||xrMode)drawFrame();});}
 function pauseRendering(){if(renderer&&renderLoopActive&&!xrMode){renderer.setAnimationLoop(null);renderLoopActive=false;}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseRendering();else if(loaded&&!xrMode)animate();});
-function showGallery(){welcome.classList.add('hidden');galleryPanel.classList.add('visible');pauseRendering()}
+function showGallery(){welcome.classList.add('hidden');pauseRendering();if(window.openFirstStored360?.())return;window.openFirstWhenReady=true;galleryPanel.classList.add('visible')}
 function showHome(){galleryPanel.classList.remove('visible');welcome.classList.remove('hidden');if(loaded&&!flatCanvas)animate()}
-document.getElementById('choose').addEventListener('click',showGallery);
+// El botón Ver fotografías se gestiona desde el script de galería para no depender de la carga del módulo 3D.
 document.getElementById('home').addEventListener('click',showHome);
-document.getElementById('videos').addEventListener('click',()=>window.open('https://www.youtube.com/playlist?list=PLSdpbsob1cec','_blank','noopener,noreferrer'));
+
 rotateLeft.addEventListener('click',()=>rotatePanorama(-Math.PI/2));
 rotateRight.addEventListener('click',()=>rotatePanorama(Math.PI/2));
 function rotatePanorama(angle){
@@ -525,14 +529,25 @@ function rotatePanorama(angle){
  status.textContent=angle<0?'Panorámica girada 90° a la izquierda':'Panorámica girada 90° a la derecha';
 }
 document.getElementById('reset').addEventListener('click',()=>{
- if(controls){controls.reset();camera.position.set(0,0,.01);controls.target.set(0,0,0);camera.fov=75;camera.updateProjectionMatrix();controls.update()}
+ // Recentrar debe restaurar también la vista 360° tras usar Plano o Tiny Planet.
+ if(flatCanvas){flatCanvas.remove();flatCanvas=null;}
+ if(tinyCanvas){tinyCanvas.remove();tinyCanvas=null;}
+ if(renderer?.domElement)renderer.domElement.style.display='block';
+ if(controls){controls.enabled=true;controls.reset();camera.position.set(0,0,.01);controls.target.set(0,0,0);camera.up.set(0,1,0);camera.fov=75;camera.updateProjectionMatrix();controls.update();}
  if(sphere)sphere.rotation.set(0,0,0);
- flatScale=1;flatRotation=0;updateFlatTransform();
- planetScale=1;planetRotation=0;updatePlanetTransform();
+ flatScale=1;flatRotation=0;planetScale=1;planetRotation=0;flatDrag=null;planetDrag=null;
+ document.getElementById('flatMode').textContent='▭ Plano';
+ document.getElementById('effects').value='normal';
+ renderer?.domElement && (renderer.domElement.style.filter='none');
+ status.textContent='Vista 360° centrada';
+ if(loaded)animate();
 });
 full.addEventListener('click',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()});
 let sensorActive=false,motionMode=false,mouseYaw=0,mousePitch=0,dragPointer=null,lastPointerX=0,lastPointerY=0;
 const motionButton=document.getElementById('motion');
+const controlsBar=document.querySelector('.actions');
+if(window.matchMedia('(max-width: 700px)').matches){controlsBar.classList.add('mobile-collapsed');}
+document.getElementById('controlsToggle')?.addEventListener('click',()=>{const bar=document.querySelector('.actions');const collapsed=bar.classList.toggle('mobile-collapsed');const toggle=document.getElementById('controlsToggle');toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Mostrar controles':'Ocultar controles');toggle.title=collapsed?'Mostrar controles':'Ocultar controles';toggle.textContent=collapsed?'☰':'✕';});
 async function toggleMotionMode(){
  if(vrMode)return;
  if(motionMode){
@@ -565,6 +580,14 @@ motionButton.addEventListener('click',toggleMotionMode);
 const wasdKeys=new Set(['w','a','s','d']);
 const keyboardLookSpeed=.07;
 window.addEventListener('keydown',event=>{
+ if(event.key==='Escape'){
+  if(xrMode){exitMetaQuestVR();return;}
+  if(vrMode){exitCardboard();return;}
+  if(galleryPanel.classList.contains('visible')){galleryPanel.classList.remove('visible');if(loaded&&!flatCanvas)animate();return;}
+  const bar=document.querySelector('.actions');
+  if(bar?.classList.contains('mobile-collapsed')===false&&window.matchMedia('(max-width:700px)').matches){bar.classList.add('mobile-collapsed');const toggle=document.getElementById('controlsToggle');toggle?.setAttribute('aria-expanded','false');toggle?.setAttribute('aria-label','Mostrar controles');if(toggle)toggle.textContent='☰';}
+  return;
+ }
  const key=event.key.toLowerCase();
  if(!wasdKeys.has(key)||!loaded||vrMode||motionMode||!controls?.enabled)return;
  if(event.target instanceof HTMLElement&&(/INPUT|TEXTAREA|SELECT/.test(event.target.tagName)||event.target.isContentEditable))return;
@@ -726,7 +749,18 @@ async function loadImage(source,name){
  flatScale=1;flatRotation=0;planetScale=1;planetRotation=0;currentFile=name;
  const requestToken=++imageLoadToken;
  status.textContent='Cargando fotografía…';
- if(!renderer||!scene||!camera){status.textContent='El visor 3D no se ha iniciado. Recarga la página.';return;}
+ if(!renderer||!scene||!camera){
+  const fallback=document.createElement('img');
+  fallback.id='flatPreview';
+  fallback.alt='Fotografía '+name;
+  fallback.src=source;
+  fallback.style.cssText='position:fixed;z-index:20;left:50%;top:50%;transform:translate(-50%,-50%);width:auto;height:auto;max-width:96vw;max-height:86vh;object-fit:contain;background:#080d16';
+  fallback.onerror=()=>{status.textContent='No se pudo cargar la fotografía: '+name+' (comprueba la conexión o el archivo).';};
+  document.body.appendChild(fallback);flatCanvas=fallback;loaded=true;currentFile=name;
+  welcome.classList.add('hidden');galleryPanel.classList.remove('visible');
+  status.textContent='Visor 3D no disponible: mostrando fotografía en modo compatible.';
+  return;
+ }
  let bitmap=null;
  try{
   const response=await fetch(source,{cache:'force-cache'});
@@ -765,7 +799,7 @@ async function loadImage(source,name){
    photoCanvas.getContext('2d').drawImage(bitmap,0,0,originalWidth,originalHeight);
    bitmap.close?.();bitmap=null;photoCanvas.id='flatPreview';
    photoCanvas.style.cssText='position:fixed;z-index:20;left:50%;top:50%;width:min(96vw,180vh);height:auto;max-height:86vh;object-fit:contain;background:#080d16;transform-origin:center center;touch-action:none;cursor:grab;user-select:none';
-   document.body.appendChild(photoCanvas);flatCanvas=photoCanvas;loaded=true;
+   document.body.appendChild(photoCanvas);flatCanvas=photoCanvas;attachFlatInteractions(photoCanvas);renderer.domElement.style.display='none';loaded=true;
    welcome.classList.add('hidden');galleryPanel.classList.remove('visible');
    reset.disabled=false;document.getElementById('flatMode').disabled=true;rotateLeft.disabled=false;rotateRight.disabled=false;full.disabled=false;
    vrButton.disabled=true;questVRButton.disabled=true;motionButton.disabled=true;document.getElementById('effects').disabled=true;document.getElementById('download').disabled=false;
@@ -776,20 +810,36 @@ async function loadImage(source,name){
  }catch(err){
   bitmap?.close?.();if(requestToken!==imageLoadToken)return;
   console.error('Fallo cargando imagen:',source,err);
-  status.textContent='No se pudo cargar '+name+'. Comprueba que el archivo existe y que hay conexión.';
+  const fallback=document.createElement('img');
+  fallback.id='flatPreview';fallback.alt='Fotografía '+name;
+  fallback.style.cssText='position:fixed;z-index:20;left:50%;top:50%;transform:translate(-50%,-50%);width:auto;height:auto;max-width:96vw;max-height:86vh;object-fit:contain;background:#080d16';
+  fallback.onload=()=>{flatCanvas=fallback;loaded=true;currentFile=name;welcome.classList.add('hidden');galleryPanel.classList.remove('visible');status.textContent='Fotografía abierta en modo compatible · '+name;};
+  fallback.onerror=()=>{status.textContent='No se pudo cargar '+name+'. Comprueba que el archivo existe y que hay conexión.';};
+  fallback.src=source;document.body.appendChild(fallback);
  }
 }
 let planetScale=1,planetRotation=0,planetDrag=null,planetLastX=0,planetLastY=0;
 function updateFlatTransform(){if(flatCanvas)flatCanvas.style.transform='translate(-50%,-50%) scale('+flatScale+') rotate('+flatRotation+'deg)';}
+function attachFlatInteractions(canvas){
+ canvas.style.touchAction='none';
+ canvas.addEventListener('pointerdown',e=>{flatDrag=e.pointerId;flatLastX=e.clientX;canvas.setPointerCapture?.(e.pointerId);canvas.style.cursor='grabbing';});
+ canvas.addEventListener('pointermove',e=>{if(flatDrag!==e.pointerId)return;flatRotation+=(e.clientX-flatLastX)*.45;flatLastX=e.clientX;updateFlatTransform();});
+ const end=e=>{if(flatDrag===e.pointerId)flatDrag=null;canvas.style.cursor='grab';};
+ canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);
+ canvas.addEventListener('wheel',e=>{e.preventDefault();flatScale=THREE.MathUtils.clamp(flatScale*Math.exp(-e.deltaY*.0015),.2,10);updateFlatTransform();},{passive:false});
+ let pinchStart=0;
+ const distance=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+ canvas.addEventListener('touchstart',e=>{if(e.touches.length===2)pinchStart=distance(e.touches);},{passive:true});
+ canvas.addEventListener('touchmove',e=>{if(e.touches.length!==2||!pinchStart)return;e.preventDefault();const d=distance(e.touches);if(d>0){flatScale=THREE.MathUtils.clamp(flatScale*d/pinchStart,.2,10);updateFlatTransform();}pinchStart=d;},{passive:false});
+ const clearPinch=()=>{pinchStart=0;};canvas.addEventListener('touchend',clearPinch,{passive:true});canvas.addEventListener('touchcancel',clearPinch,{passive:true});
+}
 function toggleFlatMode(){
  if(!loaded||!texture?.image)return;
  if(flatCanvas){flatCanvas.remove();flatCanvas=null;renderer.domElement.style.display='block';document.getElementById('flatMode').textContent='▭ Plano';status.textContent='Vista 360° restaurada';return;}
  if(tinyCanvas){tinyCanvas.remove();tinyCanvas=null;}
  const c=document.createElement('canvas');c.width=texture.image.width;c.height=texture.image.height;c.getContext('2d').drawImage(texture.image,0,0);
  c.id='flatPreview';c.style.cssText='position:fixed;z-index:20;left:50%;top:50%;width:min(96vw,180vh);height:auto;max-height:86vh;object-fit:contain;transform-origin:center center;touch-action:none;cursor:grab;user-select:none;filter:'+renderer.domElement.style.filter;
- c.addEventListener('pointerdown',e=>{flatDrag=e.pointerId;flatLastX=e.clientX;c.setPointerCapture?.(e.pointerId);c.style.cursor='grabbing';});
- c.addEventListener('pointermove',e=>{if(flatDrag!==e.pointerId)return;flatRotation+=(e.clientX-flatLastX)*.45;flatLastX=e.clientX;updateFlatTransform();});
- const end=e=>{if(flatDrag===e.pointerId)flatDrag=null;c.style.cursor='grab';};c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+ attachFlatInteractions(c);
  document.body.appendChild(c);flatCanvas=c;flatScale=1;flatRotation=0;renderer.domElement.style.display='none';updateFlatTransform();
  document.getElementById('flatMode').textContent='🌐 360°';status.textContent='Modo plano · arrastra para girar · rueda para zoom · ↶ ↷ para rotar 90°';
 }
@@ -862,7 +912,7 @@ document.getElementById('download').addEventListener('click',()=>{
  }
  ctx.drawImage(sourceCanvas,0,0,output.width,output.height);
  const a=document.createElement('a');
- const base=currentFile.replace(/\\.(jpe?g|png|webp|avif)$/i,'');
+ const base=currentFile.replace(/\.(jpe?g|png|webp|avif)$/i,'');
  a.download=base+'_'+mode+'_KENAI360.png';
  a.href=output.toDataURL('image/png');
  document.body.appendChild(a);a.click();a.remove();
@@ -871,7 +921,7 @@ document.getElementById('download').addEventListener('click',()=>{
 
 window.pause360Rendering=pauseRendering;window.resume360Rendering=()=>{if(loaded&&!flatCanvas)animate()};
 window.loadStored360=(file)=>{
- const cleanName=String(file).split('/').pop().split('\\\\').pop();
+ const cleanName=String(file).split(/[\\/]/).pop();
  window.syncGallerySelection?.(cleanName);
  loadImage('./fotos/'+String(file).split('/').map(part=>encodeURIComponent(part)).join('/'),cleanName);
 };
@@ -894,8 +944,20 @@ init();
  const next=document.getElementById('photoNext');
  const select=document.getElementById('photoSelect');
  let files=[],filteredFiles=[],index=0,pageSize=12,thumbnailsVisible=true;
+ const welcomeScreen=document.getElementById('welcome');
+ document.getElementById('choose')?.addEventListener('click',()=>{
+  welcomeScreen?.classList.add('hidden');
+  panel.classList.add('visible');
+  if(typeof window.loadStored360==='function'&&filteredFiles.length){
+   window.openFirstStored360?.();
+  }else{
+   window.openFirstWhenReady=true;
+   name.textContent='Cargando fotografías…';
+   position.textContent='Espera un momento mientras se prepara el visor.';
+  }
+ });
  window.syncGallerySelection=(file)=>{
-  const matchingIndex=filteredFiles.findIndex(item=>item===file);
+  const matchingIndex=filteredFiles.findIndex(item=>item===file||String(item).split(/[\\/]/).pop()===String(file).split(/[\\/]/).pop());
   const grid=document.getElementById('photoThumbnails');
   if(matchingIndex>=0){
    index=matchingIndex;
@@ -907,14 +969,16 @@ init();
  };
  let previewRequest=0,previewObjectUrl=null;
  function refreshPreview(file){
-  const url='./fotos/'+encodeURIComponent(file);
+  const request=++previewRequest;
+  const url='./fotos/'+String(file).split('/').map(part=>encodeURIComponent(part)).join('/');
+  preview.dataset.request=String(request);
   preview.loading='eager';
   preview.decoding='async';
   preview.src=url;
  }
  document.getElementById('toggleGallery').addEventListener('click',()=>{
   if(panel.classList.contains('visible')){panel.classList.remove('visible');window.resume360Rendering?.();}
-  else{document.getElementById('welcome')?.classList.add('hidden');panel.classList.add('visible');window.pause360Rendering?.();}
+  else{welcomeScreen?.classList.add('hidden');panel.classList.add('visible');window.pause360Rendering?.();}
  });
  const thumbnailsToggle=document.getElementById('toggleThumbnails');
  thumbnailsToggle?.addEventListener('click',()=>{
@@ -948,7 +1012,7 @@ init();
   next.setAttribute('aria-label','Página siguiente');next.addEventListener('click',()=>renderPhotoThumbnails(list,Math.min(list.length-1,(page+1)*pageSize),onPick));
   const info=document.createElement('span');info.className='photoGalleryPage';info.textContent=(page+1)+' / '+pages;grid.append(previous,items,next,info);
   items.querySelectorAll('img[data-file]').forEach(img=>{
-   img.src='./fotos/'+encodeURIComponent(img.dataset.file);
+   img.src='./fotos/'+String(img.dataset.file).split('/').map(part=>encodeURIComponent(part)).join('/');
   });
  }
 function showPhoto(){
@@ -966,6 +1030,7 @@ function showPhoto(){
   if(navPrev)navPrev.disabled=index===0;
   if(navNext)navNext.disabled=index===filteredFiles.length-1;
  }
+ window.openFirstStored360=()=>{if(!filteredFiles.length||typeof window.loadStored360!=='function')return false;index=0;showPhoto();panel.classList.remove('visible');document.getElementById('welcome')?.classList.add('hidden');window.loadStored360(filteredFiles[0]);return true;};
  window.stepStored360=(delta)=>{const target=index+delta;if(target<0||target>=filteredFiles.length)return;index=target;showPhoto();window.loadStored360?.(filteredFiles[index]);};
  prev.addEventListener('click',()=>{if(index>0){index--;showPhoto();}});
  next.addEventListener('click',()=>{if(index<filteredFiles.length-1){index++;showPhoto();}});
@@ -979,7 +1044,7 @@ function showPhoto(){
  search.addEventListener('input',filterPhotos);
  clearSearch.addEventListener('click',()=>{search.value='';filterPhotos();search.focus();});
  const pageSizeSelect=document.getElementById('photoPageSize');pageSizeSelect?.addEventListener('change',()=>{pageSize=Math.max(1,Number(pageSizeSelect.value)||12);showPhoto();});
- preview.addEventListener('error',()=>{name.textContent='No se pudo cargar esta vista previa';});
+ preview.addEventListener('error',()=>{if(preview.dataset.request===String(previewRequest))name.textContent='No se pudo cargar esta vista previa';});
    try{
   const response=await fetch('./fotos/lista.json');
   if(!response.ok)throw new Error('No se pudo leer fotos/lista.json (HTTP '+response.status+')');
@@ -990,7 +1055,7 @@ function showPhoto(){
   if(!files.length){name.textContent='Todavía no hay fotografías.';position.textContent='';prev.disabled=next.disabled=true;return;}
   filteredFiles=files.slice();
   showPhoto();
-  status.textContent=files.length+' fotografías disponibles · Busca por nombre o usa las flechas';
+  status.textContent='';status.style.display='none';if(window.openFirstWhenReady){window.openFirstWhenReady=false;window.openFirstStored360?.();}
  }catch(error){
   console.error(error);name.textContent='No se pudo cargar la galería';position.textContent=error.message;
   status.textContent='Error en la galería: '+error.message;
