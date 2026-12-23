@@ -1,0 +1,56 @@
+name: Actualizar galería de fotos 360
+
+on:
+  push:
+    paths:
+      - "fotos/**"
+      - ".github/workflows/update-gallery.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  actualizar-lista:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Generar fotos/lista.json automáticamente
+        shell: python
+        run: |
+          import json
+          import os
+          import re
+
+          root = "fotos"
+          extensions = {".jpg", ".jpeg", ".png", ".webp", ".avif"}
+          files = []
+
+          for folder, dirs, names in os.walk(root):
+              dirs.sort(key=str.casefold)
+              for name in names:
+                  if os.path.splitext(name)[1].lower() in extensions:
+                      path = os.path.relpath(os.path.join(folder, name), root)
+                      files.append(path.replace(os.sep, "/"))
+
+          def natural_key(value):
+              return [int(part) if part.isdigit() else part.casefold()
+                      for part in re.split(r"(\d+)", value)]
+
+          files.sort(key=natural_key)
+
+          with open(os.path.join(root, "lista.json"), "w", encoding="utf-8") as file:
+              json.dump(files, file, ensure_ascii=False, indent=2)
+              file.write("\n")
+
+      - name: Guardar lista actualizada
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add fotos/lista.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Actualizar automáticamente la galería de fotos"
+            git push
+          fi
