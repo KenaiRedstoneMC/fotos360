@@ -1,8 +1,8 @@
-
+```bat
 @echo off
 setlocal
 
-set "CARPETA=D:\Carpeta GitHub\fotos360\fotos"
+set "CARPETA=G:\Carpeta GitHub\fotos360\fotos"
 
 if not exist "%CARPETA%\" (
     echo ERROR: No existe la carpeta "%CARPETA%"
@@ -29,3 +29,4 @@ if errorlevel 1 (
 echo.
 echo LISTA.JSON ACTUALIZADA CORRECTAMENTE
 pause
+```
